@@ -8,7 +8,7 @@
 import { useMemo } from 'react';
 import { useEvents } from '../../context/EventContext';
 
-export default function MiniCalendar() {
+export default function MiniCalendar({ onEventClick }) {
   const { events } = useEvents();
   const today = new Date();
   const currentMonth = today.getMonth();
@@ -29,15 +29,15 @@ export default function MiniCalendar() {
 
   // Find which days have events this month
   const eventDays = useMemo(() => {
-    const days = new Set();
+    const dayMap = new Map();
     events.forEach((event) => {
       const eventDate = new Date(event.date);
       if (eventDate.getMonth() === currentMonth && eventDate.getFullYear() === currentYear) {
-        days.add(eventDate.getDate());
+        dayMap.set(eventDate.getDate(), event); // Store the first event found for that day
       }
     });
-    return days;
-  }, [currentMonth, currentYear]);
+    return dayMap;
+  }, [events, currentMonth, currentYear]);
 
   // Month names for the header
   const monthName = new Date(currentYear, currentMonth).toLocaleString('default', {
@@ -49,7 +49,7 @@ export default function MiniCalendar() {
   const dayLabels = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-4">
+    <div className="w-full">
       {/* Month header */}
       <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">
         {monthName}
@@ -74,16 +74,23 @@ export default function MiniCalendar() {
 
           const isToday = day === today.getDate();
           const hasEvent = eventDays.has(day);
+          const dayEvent = eventDays.get(day);
 
           return (
             <div
               key={day}
+              onClick={() => {
+                if (hasEvent && onEventClick) {
+                  onEventClick(dayEvent);
+                }
+              }}
               className={`
-                h-8 flex flex-col items-center justify-center rounded-lg text-xs relative
+                h-8 flex flex-col items-center justify-center rounded-lg text-xs relative transition-colors
                 ${isToday
                   ? 'bg-indigo-500 text-white font-bold'
-                  : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
+                  : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#111111]'
                 }
+                ${hasEvent ? 'cursor-pointer hover:ring-2 hover:ring-indigo-500/50' : ''}
               `}
             >
               {day}

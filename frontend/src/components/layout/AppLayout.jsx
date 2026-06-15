@@ -23,6 +23,8 @@ import Navbar from './Navbar';
 export default function AppLayout() {
   // Controls mobile sidebar open/close
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  // Controls desktop sidebar collapse
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
   return (
     <div className="flex h-screen bg-gray-50 dark:bg-black">
@@ -30,10 +32,16 @@ export default function AppLayout() {
       <Sidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
+        isCollapsed={isSidebarCollapsed}
+        toggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
       />
 
       {/* Main content area */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+      <div 
+        className={`flex-1 flex flex-col min-w-0 overflow-hidden transition-all duration-300 ${
+          isSidebarCollapsed ? 'lg:ml-20' : 'lg:ml-64'
+        }`}
+      >
         {/* Top navbar */}
         <Navbar onMenuClick={() => setSidebarOpen(true)} />
 
