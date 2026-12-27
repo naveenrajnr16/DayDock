@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import {
   CalendarDays,
   CheckCircle2,
@@ -26,6 +27,7 @@ import {
   formatTime,
   toDateKey,
 } from '../utils/formatters';
+import { fadeUpItem, staggerContainer } from '../utils/motion';
 
 function getGreeting() {
   const hour = new Date().getHours();
@@ -142,7 +144,12 @@ export default function Dashboard() {
       </header>
 
       {/* 4 iOS/macOS-style Metric Widgets aligned to full grid width */}
-      <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
+      <motion.div
+        variants={staggerContainer}
+        initial="hidden"
+        animate="visible"
+        className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 lg:gap-5"
+      >
         {statsLoading ? (
           Array.from({ length: 4 }).map((_, i) => (
             <div
@@ -152,33 +159,41 @@ export default function Dashboard() {
           ))
         ) : (
           <>
-            <MetricCard
-              title="Total Events"
-              value={metrics.totalEvents}
-              icon={CalendarDays}
-              tintClass="bg-[#0071E3]/10 text-[#0071E3] dark:bg-[#0A84FF]/15 dark:text-[#409CFF]"
-            />
-            <MetricCard
-              title="Upcoming"
-              value={metrics.upcomingEvents}
-              icon={Clock}
-              tintClass="bg-[#FF9500]/12 text-[#C96B00] dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A]"
-            />
-            <MetricCard
-              title="Completed"
-              value={metrics.completedEvents}
-              icon={CheckCircle2}
-              tintClass="bg-[#34C759]/12 text-[#248A3D] dark:bg-[#30D158]/15 dark:text-[#30D158]"
-            />
-            <MetricCard
-              title="Milestones"
-              value={metrics.totalMilestones}
-              icon={Target}
-              tintClass="bg-[#AF52DE]/12 text-[#8944AB] dark:bg-[#BF5AF2]/15 dark:text-[#DA8FFF]"
-            />
+            <motion.div variants={fadeUpItem}>
+              <MetricCard
+                title="Total Events"
+                value={metrics.totalEvents}
+                icon={CalendarDays}
+                tintClass="bg-[#0071E3]/10 text-[#0071E3] dark:bg-[#0A84FF]/15 dark:text-[#409CFF]"
+              />
+            </motion.div>
+            <motion.div variants={fadeUpItem}>
+              <MetricCard
+                title="Upcoming"
+                value={metrics.upcomingEvents}
+                icon={Clock}
+                tintClass="bg-[#FF9500]/12 text-[#C96B00] dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A]"
+              />
+            </motion.div>
+            <motion.div variants={fadeUpItem}>
+              <MetricCard
+                title="Completed"
+                value={metrics.completedEvents}
+                icon={CheckCircle2}
+                tintClass="bg-[#34C759]/12 text-[#248A3D] dark:bg-[#30D158]/15 dark:text-[#30D158]"
+              />
+            </motion.div>
+            <motion.div variants={fadeUpItem}>
+              <MetricCard
+                title="Milestones"
+                value={metrics.totalMilestones}
+                icon={Target}
+                tintClass="bg-[#AF52DE]/12 text-[#8944AB] dark:bg-[#BF5AF2]/15 dark:text-[#DA8FFF]"
+              />
+            </motion.div>
           </>
         )}
-      </div>
+      </motion.div>
 
       {/* Main Content Grid (same gap-5 & full width as metric row above) */}
       <div className="w-full grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">

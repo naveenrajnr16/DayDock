@@ -184,13 +184,13 @@ function LiveCountdown({ targetDateTime }) {
   ];
 
   return (
-    <div className="flex items-center gap-2 shrink-0">
+    <div className="grid grid-cols-4 sm:flex items-center gap-2 shrink-0 w-full sm:w-auto">
       {segments.map((seg) => (
         <div
           key={seg.label}
-          className="min-w-[58px] rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] px-2.5 py-2.5 text-center"
+          className="sm:min-w-[58px] rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E] px-2 py-2.5 text-center"
         >
-          <p className="text-[19px] leading-none font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] tabular-nums">
+          <p className="text-[18px] sm:text-[19px] leading-none font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] tabular-nums">
             {String(seg.value).padStart(2, '0')}
           </p>
           <p className="text-[10px] font-medium text-[#86868B] dark:text-[#98989D] mt-1 uppercase tracking-wide">

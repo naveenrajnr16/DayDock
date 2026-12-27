@@ -12,6 +12,7 @@ import {
   getPriorityColor,
   getStatusColor,
 } from '../utils/formatters';
+import { fadeUpItem, staggerContainer } from '../utils/motion';
 
 const FILTERS = ['All', 'Upcoming', 'Completed', 'Cancelled'];
 
@@ -122,14 +123,22 @@ export default function Events() {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <motion.div
+          key={`${activeFilter}-${searchQuery}`}
+          variants={staggerContainer}
+          initial="hidden"
+          animate="visible"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+        >
           {filteredEvents.map((event) => {
             const isMasked = Boolean(event.isPrivate) && !revealedIds.has(event.id);
             return (
-              <div
+              <motion.div
                 key={event.id}
+                layout
+                variants={fadeUpItem}
                 onClick={() => setSelectedEvent(event)}
-                className="group rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] p-5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_6px_24px_rgba(0,0,0,0.07)] transition-all duration-200 active:scale-[0.98] cursor-pointer flex flex-col h-full"
+                className="group rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] p-5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_6px_24px_rgba(0,0,0,0.07)] transition-shadow duration-200 active:scale-[0.98] cursor-pointer flex flex-col h-full"
               >
                 <div className="flex flex-wrap gap-1.5 mb-3">
                   <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${getCategoryColor(event.category)}`}>
@@ -197,10 +206,10 @@ export default function Events() {
                     Details →
                   </span>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
-        </div>
+        </motion.div>
       )}
 
       <EventDetailsModal

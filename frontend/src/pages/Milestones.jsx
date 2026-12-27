@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { Plus, Target, CalendarDays, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useMilestones } from '../context/MilestoneContext';
 import { useToast } from '../context/ToastContext';
@@ -10,6 +11,7 @@ import {
   formatEnumLabel,
   getCategoryColor,
 } from '../utils/formatters';
+import { fadeUpItem, staggerContainer } from '../utils/motion';
 
 function MilestoneCard({ milestone, onUpdateProgress }) {
   const savedProgress = Math.max(0, Math.min(100, Number(milestone.progress) || 0));
@@ -181,15 +183,21 @@ export default function Milestones() {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <motion.div
+          variants={staggerContainer}
+          initial="hidden"
+          animate="visible"
+          className="grid grid-cols-1 md:grid-cols-2 gap-4"
+        >
           {milestones.map((milestone) => (
-            <MilestoneCard
-              key={milestone.id}
-              milestone={milestone}
-              onUpdateProgress={handleUpdateProgress}
-            />
+            <motion.div key={milestone.id} variants={fadeUpItem}>
+              <MilestoneCard
+                milestone={milestone}
+                onUpdateProgress={handleUpdateProgress}
+              />
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
       )}
 
       <AddMilestoneModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />

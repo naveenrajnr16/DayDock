@@ -152,8 +152,8 @@ export default function CalendarPage() {
       </div>
 
       {/* Apple Calendar Grid + Frosted Side Panel */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 rounded-3xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] p-5 shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:gap-6">
+        <div className="lg:col-span-2 rounded-3xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] p-3.5 sm:p-5 shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
           <div className="grid grid-cols-7 mb-2">
             {DAY_LABELS.map((label) => (
               <div
@@ -176,7 +176,7 @@ export default function CalendarPage() {
                   key={idx}
                   type="button"
                   onClick={() => setSelectedDate(dayObj.date)}
-                  className={`relative flex flex-col items-center justify-start py-2.5 min-h-[58px] sm:min-h-[72px] rounded-2xl transition-all active:scale-[0.96] cursor-pointer ${
+                  className={`relative flex flex-col items-center justify-start py-1.5 sm:py-2.5 min-h-[48px] sm:min-h-[64px] lg:min-h-[72px] rounded-2xl transition-all active:scale-[0.94] cursor-pointer ${
                     isSelected && !isToday
                       ? 'bg-[#0071E3]/10 dark:bg-[#0A84FF]/15'
                       : 'hover:bg-black/[0.035] dark:hover:bg-white/[0.05]'
