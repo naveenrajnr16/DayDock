@@ -1,117 +1,136 @@
-import { NavLink } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   CalendarDays,
-  Target,
   Calendar,
-  Clock,
-  BarChart3,
+  Target,
   User,
+  LogOut,
   X,
-  Sparkles,
   PanelLeftClose,
-  PanelLeftOpen
+  PanelLeftOpen,
 } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 
-// Navigation items - easy to add or modify
 const navItems = [
   { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { path: '/events', label: 'Events', icon: CalendarDays },
-  { path: '/milestones', label: 'Milestones', icon: Target },
   { path: '/calendar', label: 'Calendar', icon: Calendar },
-  { path: '/timeline', label: 'Timeline', icon: Clock },
-  { path: '/analytics', label: 'Analytics', icon: BarChart3 },
+  { path: '/milestones', label: 'Milestones', icon: Target },
   { path: '/profile', label: 'Profile', icon: User },
 ];
 
 export default function Sidebar({ isOpen, onClose, isCollapsed, toggleCollapse }) {
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
+
   return (
     <>
-      {/* Mobile overlay - dark background when sidebar is open */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/50 z-40 lg:hidden"
-            onClick={onClose}
-          />
-        )}
-      </AnimatePresence>
+      {/* Mobile overlay */}
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-zinc-950/40 backdrop-blur-[1px] lg:hidden"
+          onClick={onClose}
+        />
+      )}
 
-      {/* Sidebar container */}
       <aside
         className={`
-          fixed top-0 left-0 z-50 h-full 
-          bg-white dark:bg-black
-          border-r border-gray-200 dark:border-[#1a1a1a]
-          transition-all duration-300 ease-in-out
-          flex flex-col
-          ${isOpen ? 'translate-x-0 w-64' : '-translate-x-full lg:translate-x-0'}
-          ${isCollapsed ? 'lg:w-20 group hover:w-64' : 'lg:w-64'}
+          fixed top-0 left-0 z-50 h-full flex flex-col
+          bg-white dark:bg-zinc-900
+          border-r border-zinc-200 dark:border-zinc-800
+          transition-all duration-200 ease-out
+          ${isOpen ? 'translate-x-0 w-60' : '-translate-x-full lg:translate-x-0'}
+          ${isCollapsed ? 'lg:w-16' : 'lg:w-60'}
         `}
       >
-        {/* Logo / Brand */}
-        <div className={`flex items-center px-6 h-16 border-b border-gray-200 dark:border-[#1a1a1a] ${isCollapsed ? 'justify-center group-hover:justify-between px-0 group-hover:px-6' : 'justify-between'}`}>
-          <div className="flex items-center gap-2 overflow-hidden whitespace-nowrap">
-            <div className="w-8 h-8 shrink-0 bg-indigo-500 rounded-lg flex items-center justify-center">
-              <Sparkles className="w-5 h-5 text-white" />
+        {/* Brand */}
+        <div
+          className={`flex items-center h-14 border-b border-zinc-200 dark:border-zinc-800 ${
+            isCollapsed ? 'justify-center px-2' : 'justify-between px-4'
+          }`}
+        >
+          <div className="flex items-center gap-2.5 overflow-hidden">
+            <div className="w-7 h-7 shrink-0 rounded-md bg-zinc-900 dark:bg-zinc-100 flex items-center justify-center">
+              <span className="text-xs font-bold text-white dark:text-zinc-900 tracking-tight">
+                ES
+              </span>
             </div>
-            <span className={`text-lg font-bold text-gray-900 dark:text-white transition-opacity duration-200 ${isCollapsed ? 'opacity-0 lg:hidden group-hover:opacity-100 group-hover:block' : 'opacity-100'}`}>
-              EventSphere
-            </span>
+            {!isCollapsed && (
+              <span className="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 whitespace-nowrap">
+                EventSphere
+              </span>
+            )}
           </div>
 
-          {/* Close button - only visible on mobile */}
           <button
             onClick={onClose}
-            className="lg:hidden p-1 rounded-md text-gray-500 hover:bg-gray-100 dark:hover:bg-[#111111]"
+            className="lg:hidden p-1.5 rounded-md text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 dark:hover:text-zinc-100 dark:hover:bg-zinc-800"
+            aria-label="Close sidebar"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Navigation Links */}
-        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto overflow-x-hidden">
+        {/* Navigation */}
+        <nav className="flex-1 px-2.5 py-3 space-y-0.5 overflow-y-auto">
           {navItems.map((item) => (
             <NavLink
               key={item.path}
               to={item.path}
+              title={isCollapsed ? item.label : undefined}
               onClick={() => {
                 if (window.innerWidth < 1024) onClose();
               }}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors duration-200 whitespace-nowrap ${
+                `flex items-center gap-2.5 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
+                  isCollapsed ? 'justify-center px-2 py-2' : 'px-3 py-1.5'
+                } ${
                   isActive
-                    ? 'bg-indigo-50 text-indigo-600 dark:bg-[#0a0a0a] dark:text-[#00ff88]'
-                    : 'text-gray-600 hover:bg-gray-100 dark:text-[#888888] dark:hover:bg-[#111111] dark:hover:text-[#ffffff]'
-                } ${isCollapsed ? 'justify-center group-hover:justify-start' : 'justify-start'}`
+                    ? 'bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100'
+                    : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-50 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800/50'
+                }`
               }
             >
-              <item.icon className="w-5 h-5 shrink-0" />
-              <span className={`transition-opacity duration-200 ${isCollapsed ? 'opacity-0 hidden group-hover:opacity-100 group-hover:block' : 'opacity-100 block'}`}>
-                {item.label}
-              </span>
+              <item.icon className="w-4 h-4 shrink-0" />
+              {!isCollapsed && <span>{item.label}</span>}
             </NavLink>
           ))}
         </nav>
 
-        {/* Footer Toggle */}
-        <div className={`px-4 py-4 border-t border-gray-200 dark:border-[#1a1a1a] flex ${isCollapsed ? 'justify-center group-hover:justify-between items-center' : 'justify-between items-center'}`}>
-          <div className={`transition-opacity duration-200 overflow-hidden whitespace-nowrap ${isCollapsed ? 'opacity-0 w-0 group-hover:opacity-100 group-hover:w-auto' : 'opacity-100 w-auto'}`}>
-            <p className="text-xs text-gray-400 dark:text-[#666666]">
-              EventSphere v1.0
-            </p>
-          </div>
-          
-          <button 
-            onClick={toggleCollapse}
-            className="hidden lg:flex p-1.5 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:text-white dark:hover:bg-[#111111] transition-colors"
-            title={isCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
+        {/* Footer */}
+        <div className="px-2.5 py-3 border-t border-zinc-200 dark:border-zinc-800 space-y-1">
+          <button
+            onClick={handleLogout}
+            title={isCollapsed ? 'Sign out' : undefined}
+            className={`w-full flex items-center gap-2.5 rounded-md text-sm font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800/60 transition-colors cursor-pointer ${
+              isCollapsed ? 'justify-center px-2 py-2' : 'px-3 py-1.5'
+            }`}
           >
-            {isCollapsed ? <PanelLeftOpen className="w-5 h-5 shrink-0" /> : <PanelLeftClose className="w-5 h-5 shrink-0" />}
+            <LogOut className="w-4 h-4 shrink-0" />
+            {!isCollapsed && <span>Sign out</span>}
+          </button>
+
+          <button
+            onClick={toggleCollapse}
+            className={`hidden lg:flex w-full items-center gap-2.5 rounded-md text-xs font-medium text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-500 dark:hover:text-zinc-200 dark:hover:bg-zinc-800/60 transition-colors cursor-pointer ${
+              isCollapsed ? 'justify-center px-2 py-2' : 'px-3 py-1.5'
+            }`}
+            title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            {isCollapsed ? (
+              <PanelLeftOpen className="w-4 h-4 shrink-0" />
+            ) : (
+              <>
+                <PanelLeftClose className="w-4 h-4 shrink-0" />
+                <span>Collapse</span>
+              </>
+            )}
           </button>
         </div>
       </aside>

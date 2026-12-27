@@ -1,77 +1,76 @@
-/**
- * Navbar.jsx
- * 
- * Top navigation bar that sits above the main content.
- * Contains:
- * - Hamburger menu (mobile only)
- * - Search bar
- * - Theme toggle (light/dark)
- * - Notifications icon
- * - User avatar
- */
-
-import { Sun, Moon, Bell, Search, Menu } from 'lucide-react';
+import { Sun, Moon, Search, Menu, Plus } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useTheme } from '../../context/ThemeContext';
 import { useEvents } from '../../context/EventContext';
-import { currentUser } from '../../data/mockData';
+import { useAuth } from '../../context/AuthContext';
 
 export default function Navbar({ onMenuClick }) {
   const { isDark, toggleTheme } = useTheme();
-  const { searchQuery, setSearchQuery } = useEvents();
+  const { searchQuery, setSearchQuery, setIsAddEventOpen } = useEvents();
+  const { user } = useAuth();
+
+  const initials = (user?.name || 'U')
+    .split(' ')
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
 
   return (
-    <header className="sticky top-0 z-30 h-16 bg-white/80 dark:bg-black/80 backdrop-blur-md border-b border-gray-200 dark:border-[#1a1a1a]">
-      <div className="flex items-center justify-between h-full px-4 lg:px-6 relative">
-        {/* Left side: Hamburger */}
-        <div className="flex items-center gap-4">
+    <header className="sticky top-0 z-30 h-14 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md border-b border-zinc-200 dark:border-zinc-800">
+      <div className="flex items-center justify-between gap-4 h-full px-4 lg:px-8">
+        {/* Left: Mobile menu + Search */}
+        <div className="flex items-center gap-3 flex-1 min-w-0">
           <button
             onClick={onMenuClick}
-            className="lg:hidden p-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800"
+            className="lg:hidden p-1.5 rounded-md text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 dark:hover:text-zinc-100 dark:hover:bg-zinc-800"
+            aria-label="Open menu"
           >
-            <Menu className="w-5 h-5" />
+            <Menu className="w-4 h-4" />
           </button>
+
+          <div className="flex items-center gap-2 w-full max-w-sm rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 px-2.5 py-1.5 focus-within:border-indigo-500 dark:focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/15 transition">
+            <Search className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+            <input
+              type="text"
+              placeholder="Search events..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="bg-transparent text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none w-full"
+            />
+          </div>
         </div>
 
-        {/* Center: Search Bar */}
-        <div className="hidden sm:flex absolute left-1/2 -translate-x-1/2 items-center gap-2 bg-gray-100 dark:bg-[#0a0a0a] border border-transparent dark:border-[#222222] rounded-lg px-3 py-2 w-72 transition-all focus-within:w-96 focus-within:ring-2 focus-within:ring-indigo-500">
-          <Search className="w-4 h-4 text-gray-400" />
-          <input
-            type="text"
-            placeholder="Search events..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="bg-transparent text-sm text-gray-700 dark:text-gray-300 placeholder-gray-400 outline-none w-full"
-          />
-        </div>
+        {/* Right: Actions */}
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            onClick={() => setIsAddEventOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium px-3 py-1.5 transition-colors cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">New Event</span>
+          </button>
 
-        {/* Right side: Actions */}
-        <div className="flex items-center gap-2">
-          {/* Theme Toggle */}
           <button
             onClick={toggleTheme}
-            className="p-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-            title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            className="p-1.5 rounded-md text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+            title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            aria-label="Toggle theme"
           >
-            {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
 
-          {/* Notifications */}
-          <button className="relative p-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
-            <Bell className="w-5 h-5" />
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full" />
-          </button>
-
-          {/* User Avatar */}
-          <div className="flex items-center gap-3 ml-2 pl-2 border-l border-gray-200 dark:border-gray-700">
-            <div className="w-8 h-8 bg-indigo-500 rounded-full flex items-center justify-center">
-              <span className="text-sm font-medium text-white">
-                {currentUser.name.charAt(0)}
+          <Link
+            to="/profile"
+            className="ml-1 flex items-center gap-2 rounded-md p-1 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+            title={user?.name || 'Profile'}
+          >
+            <div className="w-7 h-7 rounded-full bg-zinc-200 dark:bg-zinc-800 border border-zinc-300/70 dark:border-zinc-700 flex items-center justify-center">
+              <span className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-200">
+                {initials}
               </span>
             </div>
-            <span className="hidden md:block text-sm font-medium text-gray-700 dark:text-gray-300">
-              {currentUser.name}
-            </span>
-          </div>
+          </Link>
         </div>
       </div>
     </header>

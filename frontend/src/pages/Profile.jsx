@@ -1,149 +1,133 @@
-/**
- * Profile.jsx
- *
- * Clean, premium profile page for EventSphere.
- * - Centered max-w-2xl layout.
- * - Profile header with large avatar and name/email/role.
- * - Info section with details (Full Name, Email, Joined Date, Role) and clean icons.
- * - Theme Preference section allowing the user to toggle between Light and Dark mode.
- * - Framer motion entrance animations.
- */
-
-import { motion } from 'framer-motion';
-import { User, Mail, CalendarDays, Briefcase, Sun, Moon } from 'lucide-react';
-import { currentUser } from '../data/mockData';
+import { useNavigate } from 'react-router-dom';
+import { User, Mail, Sun, Moon, LogOut } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 
 export default function Profile() {
-  const { theme, toggleTheme, isDark } = useTheme();
+  const { user, logout } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
+  const navigate = useNavigate();
 
-  // Format the joined date nicely
-  const formattedJoinedDate = new Date(currentUser.joinedDate).toLocaleDateString('en-US', {
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-  });
+  const displayName = user?.name || 'User';
+  const displayEmail = user?.email || '—';
+  const initials = displayName
+    .split(' ')
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4 }}
-      className="max-w-2xl mx-auto space-y-6"
-    >
-      {/* ── Page Header ── */}
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950 flex items-center justify-center">
-          <User className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-        </div>
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Profile</h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
-            Manage your personal profile and settings
-          </p>
-        </div>
+    <div className="max-w-2xl space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+          Profile
+        </h1>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
+          Manage your account details and appearance preferences.
+        </p>
       </div>
 
-      {/* ── Profile Header Card ── */}
-      <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6 flex flex-col items-center text-center space-y-4">
-        <div className="w-24 h-24 bg-indigo-500 rounded-full flex items-center justify-center text-white text-3xl font-semibold shadow-md">
-          {currentUser.name.charAt(0)}
+      {/* Account Header */}
+      <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 flex items-center gap-4">
+        <div className="w-12 h-12 rounded-full bg-zinc-200 dark:bg-zinc-800 border border-zinc-300/70 dark:border-zinc-700 flex items-center justify-center shrink-0">
+          <span className="text-sm font-semibold text-zinc-700 dark:text-zinc-200">
+            {initials}
+          </span>
         </div>
-        <div>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
-            {currentUser.fullName}
+        <div className="min-w-0">
+          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+            {displayName}
           </h2>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            {currentUser.role}
-          </p>
-          <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">
-            {currentUser.email}
+          <p className="text-sm text-zinc-500 dark:text-zinc-400 truncate">
+            {displayEmail}
           </p>
         </div>
       </div>
 
-      {/* ── Info Section Card ── */}
-      <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6 space-y-4">
-        <h3 className="text-sm font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
-          Personal Information
+      {/* Account Details */}
+      <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
+        <h3 className="text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-3">
+          Account Information
         </h3>
-        <div className="divide-y divide-gray-100 dark:divide-gray-800">
-          {/* Full Name */}
-          <div className="flex items-center justify-between py-3">
-            <div className="flex items-center gap-3">
-              <User className="w-4 h-4 text-gray-400" />
-              <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Full Name</span>
-            </div>
-            <span className="text-sm font-semibold text-gray-900 dark:text-white">
-              {currentUser.fullName}
+        <div className="divide-y divide-zinc-100 dark:divide-zinc-800/80">
+          <div className="flex items-center justify-between py-3 text-sm">
+            <span className="inline-flex items-center gap-2 text-zinc-500 dark:text-zinc-400">
+              <User className="w-4 h-4" />
+              Name
+            </span>
+            <span className="font-medium text-zinc-900 dark:text-zinc-100">
+              {displayName}
             </span>
           </div>
-
-          {/* Email */}
-          <div className="flex items-center justify-between py-3">
-            <div className="flex items-center gap-3">
-              <Mail className="w-4 h-4 text-gray-400" />
-              <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Email Address</span>
-            </div>
-            <span className="text-sm font-semibold text-gray-900 dark:text-white">
-              {currentUser.email}
+          <div className="flex items-center justify-between py-3 text-sm">
+            <span className="inline-flex items-center gap-2 text-zinc-500 dark:text-zinc-400">
+              <Mail className="w-4 h-4" />
+              Email
             </span>
-          </div>
-
-          {/* Joined Date */}
-          <div className="flex items-center justify-between py-3">
-            <div className="flex items-center gap-3">
-              <CalendarDays className="w-4 h-4 text-gray-400" />
-              <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Joined Date</span>
-            </div>
-            <span className="text-sm font-semibold text-gray-900 dark:text-white">
-              {formattedJoinedDate}
-            </span>
-          </div>
-
-          {/* Role */}
-          <div className="flex items-center justify-between py-3">
-            <div className="flex items-center gap-3">
-              <Briefcase className="w-4 h-4 text-gray-400" />
-              <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Role</span>
-            </div>
-            <span className="text-sm font-semibold text-gray-900 dark:text-white">
-              {currentUser.role}
+            <span className="font-medium text-zinc-900 dark:text-zinc-100">
+              {displayEmail}
             </span>
           </div>
         </div>
       </div>
 
-      {/* ── Theme Preference Section ── */}
-      <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6 space-y-4">
-        <h3 className="text-sm font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+      {/* Preferences */}
+      <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
+        <h3 className="text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-3">
           Preferences
         </h3>
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-4">
           <div>
-            <h4 className="text-sm font-semibold text-gray-900 dark:text-white">Appearance</h4>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
-              Customize how EventSphere looks on your device
+            <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+              Appearance
+            </p>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+              Switch between light and dark mode.
             </p>
           </div>
           <button
             onClick={toggleTheme}
-            className="flex items-center gap-2 px-4 py-2 border border-gray-200 dark:border-gray-700 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors cursor-pointer"
           >
             {isDark ? (
               <>
-                <Sun className="w-4 h-4 text-amber-500" />
-                <span>Light Mode</span>
+                <Sun className="w-3.5 h-3.5 text-amber-400" />
+                Light Mode
               </>
             ) : (
               <>
-                <Moon className="w-4 h-4 text-indigo-500" />
-                <span>Dark Mode</span>
+                <Moon className="w-3.5 h-3.5 text-zinc-600" />
+                Dark Mode
               </>
             )}
           </button>
         </div>
       </div>
-    </motion.div>
+
+      {/* Sign out */}
+      <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 flex items-center justify-between gap-4">
+        <div>
+          <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+            Session
+          </p>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+            Sign out of your EventSphere account on this device.
+          </p>
+        </div>
+        <button
+          onClick={handleLogout}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-700 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors cursor-pointer"
+        >
+          <LogOut className="w-3.5 h-3.5" />
+          Sign out
+        </button>
+      </div>
+    </div>
   );
 }

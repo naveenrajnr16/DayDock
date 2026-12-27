@@ -1,51 +1,52 @@
-/**
- * EventCard.jsx
- * 
- * Card component for displaying an upcoming event on the Dashboard.
- * Shows the event title, location, priority, and days remaining.
- */
-
-import { motion } from 'framer-motion';
 import { MapPin, Clock } from 'lucide-react';
-import { getPriorityColor, getDaysRemaining } from '../../data/mockData';
+import {
+  formatDate,
+  formatEnumLabel,
+  formatRelativeDays,
+  formatTime,
+  getCategoryColor,
+  getPriorityColor,
+} from '../../utils/formatters';
 
-export default function EventCard({ event, index = 0 }) {
-  const daysLeft = getDaysRemaining(event.date);
-
+export default function EventCard({ event, onClick }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: index * 0.1 }}
-      whileHover={{ y: -4 }}
-      className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-4 shadow-sm hover:shadow-lg transition-all duration-300"
+    <div
+      onClick={() => onClick?.(event)}
+      className="group rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors cursor-pointer flex flex-col h-full"
     >
-      {/* Top: Title and Priority */}
-      <div className="flex items-start justify-between mb-3">
-        <h4 className="font-semibold text-gray-900 dark:text-white text-sm leading-tight">
-          {event.title}
-        </h4>
-        <span className={`text-xs font-medium px-2 py-0.5 rounded-full shrink-0 ml-2 ${getPriorityColor(event.priority)}`}>
-          {event.priority}
+      <div className="flex items-start justify-between gap-2 mb-2.5">
+        <span
+          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${getCategoryColor(event.category)}`}
+        >
+          {formatEnumLabel(event.category)}
+        </span>
+        <span
+          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${getPriorityColor(event.priority)}`}
+        >
+          {formatEnumLabel(event.priority)}
         </span>
       </div>
 
-      {/* Location */}
-      <div className="flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400 mb-2">
-        <MapPin className="w-3.5 h-3.5" />
-        <span className="truncate">{event.location}</span>
-      </div>
+      <h4 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-1">
+        {event.title}
+      </h4>
 
-      {/* Bottom: Date and Days Left */}
-      <div className="flex items-center justify-between pt-3 border-t border-gray-100 dark:border-gray-800">
-        <span className="flex items-center gap-1.5 text-xs text-gray-400">
-          <Clock className="w-3.5 h-3.5" />
-          {event.date}
+      {event.location && (
+        <div className="flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400 mt-1.5">
+          <MapPin className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+          <span className="truncate">{event.location}</span>
+        </div>
+      )}
+
+      <div className="flex items-center justify-between gap-2 mt-auto pt-3 border-t border-zinc-100 dark:border-zinc-800/80 text-xs">
+        <span className="inline-flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400 tabular-nums">
+          <Clock className="w-3.5 h-3.5 text-zinc-400" />
+          {formatDate(event.startDateTime)} · {formatTime(event.startDateTime)}
         </span>
-        <span className={`text-xs font-medium ${daysLeft <= 3 ? 'text-red-500' : 'text-indigo-500'}`}>
-          {daysLeft > 0 ? `${daysLeft} days left` : 'Today!'}
+        <span className="font-medium text-zinc-600 dark:text-zinc-300 tabular-nums shrink-0">
+          {formatRelativeDays(event.startDateTime)}
         </span>
       </div>
-    </motion.div>
+    </div>
   );
 }

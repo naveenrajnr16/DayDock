@@ -1,191 +1,160 @@
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Flame, MapPin, Clock, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useState, useEffect, useMemo } from 'react';
+import { ChevronLeft, ChevronRight, MapPin, Clock, CalendarDays } from 'lucide-react';
+import {
+  formatDate,
+  formatEnumLabel,
+  formatTime,
+  getCategoryColor,
+} from '../../utils/formatters';
 
-export default function CountdownSlider({ events }) {
+export default function CountdownSlider({ events, onEventClick }) {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [direction, setDirection] = useState(1);
 
-  // We only show UPCOMING HIGH priority events, up to 3
-  const upcomingImportantEvents = events
-    .filter((e) => e.status === 'UPCOMING')
-    .sort((a, b) => new Date(a.date) - new Date(b.date))
-    .slice(0, 3);
+  const upcomingEvents = useMemo(() => {
+    const now = new Date();
+    return events
+      .filter((e) => e.status === 'UPCOMING' && new Date(e.startDateTime) >= now)
+      .sort((a, b) => new Date(a.startDateTime) - new Date(b.startDateTime))
+      .slice(0, 3);
+  }, [events]);
 
-  if (upcomingImportantEvents.length === 0) {
+  useEffect(() => {
+    if (currentIndex >= upcomingEvents.length) {
+      setCurrentIndex(0);
+    }
+  }, [upcomingEvents.length, currentIndex]);
+
+  if (upcomingEvents.length === 0) {
     return (
-      <div className="bg-[#0a0a0a] border border-[#1a1a1a] rounded-2xl p-6 text-center text-gray-500">
-        No upcoming events to track.
+      <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 flex items-center justify-between gap-4">
+        <div>
+          <p className="text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            Next Up
+          </p>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1">
+            No upcoming events scheduled yet.
+          </p>
+        </div>
+        <CalendarDays className="w-5 h-5 text-zinc-300 dark:text-zinc-600 shrink-0" />
       </div>
     );
   }
 
-  const currentEvent = upcomingImportantEvents[currentIndex];
+  const currentEvent = upcomingEvents[currentIndex];
 
-  const handleNext = () => {
-    setDirection(1);
-    setCurrentIndex((prev) => (prev + 1) % upcomingImportantEvents.length);
-  };
-
-  const handlePrev = () => {
-    setDirection(-1);
-    setCurrentIndex((prev) => (prev - 1 + upcomingImportantEvents.length) % upcomingImportantEvents.length);
-  };
-
-  // Determine gradient color based on time left
-  let gradientClass = 'from-indigo-600 to-purple-700 hover:from-indigo-500 hover:to-purple-600';
-  const targetTime = new Date(currentEvent.date + 'T' + (currentEvent.time ? convertTo24Hour(currentEvent.time) : '10:00:00'));
-  const daysLeft = (targetTime - new Date()) / (1000 * 60 * 60 * 24);
-
-  if (daysLeft > 0 && daysLeft <= 1) {
-    gradientClass = 'from-red-600 to-rose-700 hover:from-red-500 hover:to-rose-600 text-red-50';
-  } else if (daysLeft > 1 && daysLeft <= 3) {
-    gradientClass = 'from-green-600 to-emerald-700 hover:from-green-500 hover:to-emerald-600 text-emerald-50';
-  }
-
-  // Animation variants
-  const variants = {
-    enter: (direction) => ({ x: direction > 0 ? 20 : -20, opacity: 0 }),
-    center: { zIndex: 1, x: 0, opacity: 1 },
-    exit: (direction) => ({ zIndex: 0, x: direction < 0 ? 20 : -20, opacity: 0 })
-  };
+  const handleNext = () => setCurrentIndex((prev) => (prev + 1) % upcomingEvents.length);
+  const handlePrev = () =>
+    setCurrentIndex((prev) => (prev - 1 + upcomingEvents.length) % upcomingEvents.length);
 
   return (
-    <div className={`relative overflow-hidden bg-gradient-to-br ${gradientClass} rounded-2xl p-6 text-white shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all duration-500`}>
-      {/* Background decoration */}
-      <div className="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2" />
-      <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/2" />
-
-      {/* Header & Controls */}
-      <div className="relative flex items-center justify-between mb-4">
+    <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
+      <div className="flex items-center justify-between gap-3 mb-4">
         <div className="flex items-center gap-2">
-          <Flame className="w-5 h-5 text-orange-300" />
-          <span className="text-sm font-medium opacity-90">
-            Next Important Event {upcomingImportantEvents.length > 1 && `(${currentIndex + 1}/${upcomingImportantEvents.length})`}
+          <span className="inline-flex h-2 w-2 rounded-full bg-indigo-500" />
+          <span className="text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            Next Up
+          </span>
+          <span
+            className={`ml-1 inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${getCategoryColor(currentEvent.category)}`}
+          >
+            {formatEnumLabel(currentEvent.category)}
           </span>
         </div>
-        
-        {/* Slider Controls */}
-        {upcomingImportantEvents.length > 1 && (
+
+        {upcomingEvents.length > 1 && (
           <div className="flex items-center gap-1">
-            <button onClick={handlePrev} className="p-1 rounded-full hover:bg-white/20 transition-colors">
-              <ChevronLeft className="w-4 h-4" />
+            <span className="text-[11px] text-zinc-400 mr-1 tabular-nums">
+              {currentIndex + 1}/{upcomingEvents.length}
+            </span>
+            <button
+              onClick={handlePrev}
+              className="p-1 rounded-md border border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 dark:hover:text-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+              aria-label="Previous upcoming event"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
             </button>
-            <button onClick={handleNext} className="p-1 rounded-full hover:bg-white/20 transition-colors">
-              <ChevronRight className="w-4 h-4" />
+            <button
+              onClick={handleNext}
+              className="p-1 rounded-md border border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 dark:hover:text-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+              aria-label="Next upcoming event"
+            >
+              <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
         )}
       </div>
 
-      {/* Slider Content */}
-      <div className="relative overflow-hidden">
-        <AnimatePresence mode="wait" custom={direction}>
-          <motion.div
-            key={currentEvent.id}
-            custom={direction}
-            variants={variants}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            transition={{ duration: 0.2 }}
-          >
-            {/* Event title */}
-            <h3 className="text-xl font-bold mb-1 truncate" title={currentEvent.title}>
-              {currentEvent.title}
-            </h3>
-
-            {/* Event details */}
-            <div className="flex flex-wrap items-center gap-4 text-sm opacity-90 mb-6">
-              {currentEvent.location && (
-                <span className="flex items-center gap-1">
-                  <MapPin className="w-4 h-4" />
-                  {currentEvent.location}
-                </span>
-              )}
-              <span className="flex items-center gap-1">
-                <Clock className="w-4 h-4" />
-                {currentEvent.time || '12:00 PM'}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+        <div
+          className="min-w-0 cursor-pointer group"
+          onClick={() => onEventClick?.(currentEvent)}
+        >
+          <h3 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors truncate">
+            {currentEvent.title}
+          </h3>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-1.5 text-xs text-zinc-500 dark:text-zinc-400">
+            <span className="inline-flex items-center gap-1.5 tabular-nums">
+              <Clock className="w-3.5 h-3.5 text-zinc-400" />
+              {formatDate(currentEvent.startDateTime)} · {formatTime(currentEvent.startDateTime)}
+            </span>
+            {currentEvent.location && (
+              <span className="inline-flex items-center gap-1.5 truncate">
+                <MapPin className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                {currentEvent.location}
               </span>
-            </div>
-
-            {/* Live Countdown */}
-            <LiveCountdownTimer event={currentEvent} />
-          </motion.div>
-        </AnimatePresence>
-      </div>
-      
-      {/* Slider Dots */}
-      {upcomingImportantEvents.length > 1 && (
-        <div className="absolute bottom-4 right-6 flex gap-1.5">
-          {upcomingImportantEvents.map((_, idx) => (
-            <div 
-              key={idx} 
-              className={`h-1.5 rounded-full transition-all ${idx === currentIndex ? 'w-4 bg-white' : 'w-1.5 bg-white/30'}`}
-            />
-          ))}
+            )}
+          </div>
         </div>
-      )}
+
+        <LiveCountdown targetDateTime={currentEvent.startDateTime} />
+      </div>
     </div>
   );
 }
 
-function LiveCountdownTimer({ event }) {
+function LiveCountdown({ targetDateTime }) {
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
 
   useEffect(() => {
-    function calculateTimeLeft() {
-      const now = new Date();
-      const target = new Date(event.date + 'T' + (event.time ? convertTo24Hour(event.time) : '10:00:00'));
-      const difference = target - now;
-
-      if (difference > 0) {
-        setTimeLeft({
-          days: Math.floor(difference / (1000 * 60 * 60 * 24)),
-          hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
-          minutes: Math.floor((difference / (1000 * 60)) % 60),
-          seconds: Math.floor((difference / 1000) % 60),
-        });
-      } else {
+    function calculate() {
+      const diff = new Date(targetDateTime) - new Date();
+      if (diff <= 0) {
         setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+        return;
       }
+      setTimeLeft({
+        days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+        hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
+        minutes: Math.floor((diff / (1000 * 60)) % 60),
+        seconds: Math.floor((diff / 1000) % 60),
+      });
     }
 
-    calculateTimeLeft();
-    const timer = setInterval(calculateTimeLeft, 1000);
+    calculate();
+    const timer = setInterval(calculate, 1000);
     return () => clearInterval(timer);
-  }, [event]);
+  }, [targetDateTime]);
+
+  const segments = [
+    { value: timeLeft.days, label: 'd' },
+    { value: timeLeft.hours, label: 'h' },
+    { value: timeLeft.minutes, label: 'm' },
+    { value: timeLeft.seconds, label: 's' },
+  ];
 
   return (
-    <div className="grid grid-cols-4 gap-3">
-      <CountdownBox value={timeLeft.days} label="Days" />
-      <CountdownBox value={timeLeft.hours} label="Hours" />
-      <CountdownBox value={timeLeft.minutes} label="Minutes" />
-      <CountdownBox value={timeLeft.seconds} label="Seconds" />
+    <div className="flex items-center gap-2 shrink-0">
+      {segments.map((seg) => (
+        <div
+          key={seg.label}
+          className="min-w-[52px] rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 px-2.5 py-2 text-center"
+        >
+          <span className="text-base font-semibold text-zinc-900 dark:text-zinc-100 tabular-nums">
+            {String(seg.value).padStart(2, '0')}
+          </span>
+          <span className="text-[11px] font-medium text-zinc-400 ml-0.5">{seg.label}</span>
+        </div>
+      ))}
     </div>
   );
-}
-
-function CountdownBox({ value, label }) {
-  return (
-    <div className="bg-white/15 backdrop-blur-sm rounded-xl p-3 text-center">
-      <p className="text-2xl font-bold">{String(value).padStart(2, '0')}</p>
-      <p className="text-xs text-indigo-200 mt-0.5">{label}</p>
-    </div>
-  );
-}
-
-function convertTo24Hour(timeStr) {
-  try {
-    const [time, modifier] = timeStr.split(' ');
-    let [hours, minutes] = time.split(':');
-    hours = parseInt(hours);
-
-    if (modifier === 'PM' && hours !== 12) hours += 12;
-    if (modifier === 'AM' && hours === 12) hours = 0;
-
-    return `${String(hours).padStart(2, '0')}:${minutes}:00`;
-  } catch (e) {
-    return '10:00:00';
-  }
 }

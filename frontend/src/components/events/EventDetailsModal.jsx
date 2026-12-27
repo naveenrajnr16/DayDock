@@ -1,17 +1,49 @@
 import { useState, useEffect } from 'react';
-import { X, CalendarDays, MapPin, Clock, Tag, Flag, Edit2, Trash2, CheckCircle2, AlertCircle } from 'lucide-react';
+import {
+  X,
+  CalendarDays,
+  MapPin,
+  Clock,
+  Edit2,
+  Trash2,
+  CheckCircle2,
+} from 'lucide-react';
 import { useEvents } from '../../context/EventContext';
-import { getCategoryColor, getPriorityColor, getStatusColor } from '../../data/mockData';
+import { useToast } from '../../context/ToastContext';
+import {
+  CATEGORIES,
+  PRIORITIES,
+  STATUSES,
+  formatDate,
+  formatEnumLabel,
+  formatTime,
+  getCategoryColor,
+  getPriorityColor,
+  getStatusColor,
+  toBackendLocalDateTime,
+  toDateTimeLocalValue,
+} from '../../utils/formatters';
 
 export default function EventDetailsModal({ event, isOpen, onClose }) {
   const { updateEvent, deleteEvent } = useEvents();
+  const toast = useToast();
   const [isEditing, setIsEditing] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [formData, setFormData] = useState({});
 
   useEffect(() => {
     if (event) {
-      setFormData(event);
-      setIsEditing(false); // Reset to view mode when a new event opens
+      setFormData({
+        title: event.title || '',
+        description: event.description || '',
+        startDateTime: toDateTimeLocalValue(event.startDateTime),
+        endDateTime: toDateTimeLocalValue(event.endDateTime),
+        location: event.location || '',
+        category: event.category || 'WORK',
+        priority: event.priority || 'MEDIUM',
+        status: event.status || 'UPCOMING',
+      });
+      setIsEditing(false);
     }
   }, [event]);
 
@@ -22,270 +54,329 @@ export default function EventDetailsModal({ event, isOpen, onClose }) {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSave = (e) => {
-    e.preventDefault();
-    if (!formData.title || !formData.date) return;
-    updateEvent(event.id, formData);
-    setIsEditing(false);
-  };
+  const buildPayload = (overrides = {}) => ({
+    title: event.title,
+    description: event.description || null,
+    startDateTime: event.startDateTime,
+    endDateTime: event.endDateTime,
+    location: event.location || null,
+    category: event.category,
+    priority: event.priority,
+    status: event.status,
+    ...overrides,
+  });
 
-  const handleDelete = () => {
-    if (window.confirm('Are you sure you want to delete this event?')) {
-      deleteEvent(event.id);
-      onClose();
+  const handleSave = async (e) => {
+    e.preventDefault();
+    if (!formData.title.trim() || !formData.startDateTime || !formData.endDateTime) return;
+    if (new Date(formData.endDateTime) < new Date(formData.startDateTime)) {
+      toast.error('End time must be after start time.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await updateEvent(event.id, {
+        title: formData.title.trim(),
+        description: formData.description.trim() || null,
+        startDateTime: toBackendLocalDateTime(formData.startDateTime),
+        endDateTime: toBackendLocalDateTime(formData.endDateTime),
+        location: formData.location.trim() || null,
+        category: formData.category,
+        priority: formData.priority,
+        status: formData.status,
+      });
+      setIsEditing(false);
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  const toggleStatus = () => {
-    const newStatus = event.status === 'COMPLETED' ? 'UPCOMING' : 'COMPLETED';
-    updateEvent(event.id, { status: newStatus });
+  const handleStatusChange = async (newStatus) => {
+    setSubmitting(true);
+    try {
+      await updateEvent(event.id, buildPayload({ status: newStatus }));
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  const toggleCancelStatus = () => {
-    const newStatus = event.status === 'CANCELLED' ? 'UPCOMING' : 'CANCELLED';
-    updateEvent(event.id, { status: newStatus });
+  const handleDelete = async () => {
+    if (!window.confirm('Delete this event? This cannot be undone.')) return;
+    setSubmitting(true);
+    try {
+      await deleteEvent(event.id);
+      onClose();
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setSubmitting(false);
+    }
   };
+
+  const inputClass =
+    'w-full px-3 py-2 text-sm rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 transition';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-      <div className="bg-white dark:bg-gray-900 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
-        
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/50 backdrop-blur-[2px]"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-lg rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-lg overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
-        <div className="flex items-center justify-between p-5 border-b border-gray-100 dark:border-gray-800">
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-200 dark:border-zinc-800">
+          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
             {isEditing ? 'Edit Event' : 'Event Details'}
           </h2>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
             {!isEditing && (
               <button
                 onClick={() => setIsEditing(true)}
-                className="p-2 text-gray-500 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-                title="Edit Event"
+                className="p-1.5 rounded-md text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 dark:hover:text-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                title="Edit event"
               >
                 <Edit2 className="w-4 h-4" />
               </button>
             )}
             <button
               onClick={onClose}
-              className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+              className="p-1.5 rounded-md text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 dark:hover:text-zinc-200 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+              aria-label="Close modal"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        {/* Content */}
-        <div className="p-6">
+        {/* Body */}
+        <div className="p-5">
           {isEditing ? (
             <form onSubmit={handleSave} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  Event Title *
+                <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                  Title *
                 </label>
                 <input
                   type="text"
                   name="title"
                   required
-                  value={formData.title || ''}
+                  value={formData.title}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-transparent text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className={inputClass}
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                  About the Event
+                <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                  Description
                 </label>
                 <textarea
                   name="description"
                   rows={3}
-                  value={formData.description || ''}
+                  value={formData.description}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-transparent text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className={inputClass}
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Date *
+                  <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                    Start *
                   </label>
                   <input
-                    type="date"
-                    name="date"
+                    type="datetime-local"
+                    name="startDateTime"
                     required
-                    value={formData.date || ''}
+                    value={formData.startDateTime}
                     onChange={handleChange}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-transparent text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className={`${inputClass} tabular-nums`}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Time
+                  <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                    End *
                   </label>
                   <input
-                    type="time"
-                    name="time"
-                    value={formData.time || ''}
+                    type="datetime-local"
+                    name="endDateTime"
+                    required
+                    value={formData.endDateTime}
                     onChange={handleChange}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-transparent text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className={`${inputClass} tabular-nums`}
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
                   Location
                 </label>
                 <input
                   type="text"
                   name="location"
-                  value={formData.location || ''}
+                  value={formData.location}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-transparent text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className={inputClass}
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
                     Category
                   </label>
                   <select
                     name="category"
-                    value={formData.category || 'WORK'}
+                    value={formData.category}
                     onChange={handleChange}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-transparent text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className={inputClass}
                   >
-                    <option value="WORK" className="dark:bg-gray-800">Work</option>
-                    <option value="STUDY" className="dark:bg-gray-800">Study</option>
-                    <option value="PERSONAL" className="dark:bg-gray-800">Personal</option>
-                    <option value="HEALTH" className="dark:bg-gray-800">Health</option>
-                    <option value="FINANCE" className="dark:bg-gray-800">Finance</option>
-                    <option value="TRAVEL" className="dark:bg-gray-800">Travel</option>
+                    {CATEGORIES.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {formatEnumLabel(cat)}
+                      </option>
+                    ))}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                  <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
                     Priority
                   </label>
                   <select
                     name="priority"
-                    value={formData.priority || 'MEDIUM'}
+                    value={formData.priority}
                     onChange={handleChange}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-transparent text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className={inputClass}
                   >
-                    <option value="LOW" className="dark:bg-gray-800">Low</option>
-                    <option value="MEDIUM" className="dark:bg-gray-800">Medium</option>
-                    <option value="HIGH" className="dark:bg-gray-800">High</option>
+                    {PRIORITIES.map((p) => (
+                      <option key={p} value={p}>
+                        {formatEnumLabel(p)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                    Status
+                  </label>
+                  <select
+                    name="status"
+                    value={formData.status}
+                    onChange={handleChange}
+                    className={inputClass}
+                  >
+                    {STATUSES.map((s) => (
+                      <option key={s} value={s}>
+                        {formatEnumLabel(s)}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>
 
-              <div className="pt-4 flex justify-end gap-3">
+              <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800 flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setIsEditing(false)}
-                  className="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                  className="px-3.5 py-2 rounded-md text-sm font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 transition-colors shadow-sm"
+                  disabled={submitting}
+                  className="px-4 py-2 rounded-md text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 transition-colors cursor-pointer"
                 >
-                  Save Changes
+                  {submitting ? 'Saving...' : 'Save Changes'}
                 </button>
               </div>
             </form>
           ) : (
-            <div className="space-y-6">
-              {/* Event Info Display */}
+            <div className="space-y-5">
               <div>
-                <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{event.title}</h3>
-                
+                <div className="flex flex-wrap gap-1.5 mb-3">
+                  <span
+                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${getCategoryColor(event.category)}`}
+                  >
+                    {formatEnumLabel(event.category)}
+                  </span>
+                  <span
+                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${getPriorityColor(event.priority)}`}
+                  >
+                    {formatEnumLabel(event.priority)}
+                  </span>
+                  <span
+                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${getStatusColor(event.status)}`}
+                  >
+                    {formatEnumLabel(event.status)}
+                  </span>
+                </div>
+
+                <h3 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+                  {event.title}
+                </h3>
+
                 {event.description && (
-                  <p className="text-gray-600 dark:text-gray-400 text-sm mb-4 bg-gray-50 dark:bg-gray-800/50 p-3 rounded-lg border border-gray-100 dark:border-gray-800">
+                  <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
                     {event.description}
                   </p>
                 )}
-
-                <div className="flex flex-wrap gap-2 mt-4">
-                  <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium ${getCategoryColor(event.category)}`}>
-                    <Tag className="w-3 h-3" />
-                    {event.category}
-                  </span>
-                  <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium ${getPriorityColor(event.priority)}`}>
-                    <Flag className="w-3 h-3" />
-                    {event.priority} Priority
-                  </span>
-                  <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(event.status)}`}>
-                    <AlertCircle className="w-3 h-3" />
-                    {event.status}
-                  </span>
-                </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-400">
-                  <div className="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
-                    <CalendarDays className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-gray-500">Date</p>
-                    <p className="font-medium text-gray-900 dark:text-gray-200">{event.date}</p>
-                  </div>
+              <div className="space-y-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-3.5 text-sm">
+                <div className="flex items-center gap-2.5 text-zinc-700 dark:text-zinc-300">
+                  <CalendarDays className="w-4 h-4 text-zinc-400 shrink-0" />
+                  <span className="tabular-nums">{formatDate(event.startDateTime)}</span>
                 </div>
-
-                {event.time && (
-                  <div className="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-400">
-                    <div className="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
-                      <Clock className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <p className="text-xs text-gray-500">Time</p>
-                      <p className="font-medium text-gray-900 dark:text-gray-200">{event.time}</p>
-                    </div>
-                  </div>
-                )}
-
+                <div className="flex items-center gap-2.5 text-zinc-700 dark:text-zinc-300">
+                  <Clock className="w-4 h-4 text-zinc-400 shrink-0" />
+                  <span className="tabular-nums">
+                    {formatTime(event.startDateTime)} — {formatTime(event.endDateTime)}
+                  </span>
+                </div>
                 {event.location && (
-                  <div className="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-400 sm:col-span-2">
-                    <div className="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
-                      <MapPin className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <p className="text-xs text-gray-500">Location</p>
-                      <p className="font-medium text-gray-900 dark:text-gray-200">{event.location}</p>
-                    </div>
+                  <div className="flex items-center gap-2.5 text-zinc-700 dark:text-zinc-300">
+                    <MapPin className="w-4 h-4 text-zinc-400 shrink-0" />
+                    <span>{event.location}</span>
                   </div>
                 )}
               </div>
 
-              {/* Actions Footer */}
-              <div className="pt-6 mt-6 border-t border-gray-100 dark:border-gray-800 flex flex-wrap gap-3">
+              <div className="pt-4 border-t border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center gap-2">
                 <button
-                  onClick={toggleStatus}
-                  className={`flex-1 inline-flex justify-center items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors border ${
-                    event.status === 'COMPLETED'
-                      ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-900/50 dark:bg-emerald-900/20 dark:text-emerald-400'
-                      : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 hover:dark:bg-gray-700'
-                  }`}
+                  disabled={submitting}
+                  onClick={() =>
+                    handleStatusChange(event.status === 'COMPLETED' ? 'UPCOMING' : 'COMPLETED')
+                  }
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md text-xs font-medium border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-700 disabled:opacity-50 transition-colors cursor-pointer"
                 >
-                  <CheckCircle2 className="w-4 h-4" />
-                  {event.status === 'COMPLETED' ? 'Mark as Upcoming' : 'Mark as Completed'}
-                </button>
-                
-                <button
-                  onClick={toggleCancelStatus}
-                  className="px-4 py-2 rounded-lg text-sm font-medium border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 hover:dark:bg-gray-700 transition-colors"
-                >
-                  {event.status === 'CANCELLED' ? 'Un-cancel' : 'Cancel Event'}
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                  {event.status === 'COMPLETED' ? 'Mark Upcoming' : 'Mark Completed'}
                 </button>
 
                 <button
+                  disabled={submitting}
+                  onClick={() =>
+                    handleStatusChange(event.status === 'CANCELLED' ? 'UPCOMING' : 'CANCELLED')
+                  }
+                  className="px-3 py-2 rounded-md text-xs font-medium border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-700 disabled:opacity-50 transition-colors cursor-pointer"
+                >
+                  {event.status === 'CANCELLED' ? 'Restore' : 'Cancel'}
+                </button>
+
+                <button
+                  disabled={submitting}
                   onClick={handleDelete}
-                  className="px-4 py-2 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20 transition-colors"
+                  className="p-2 rounded-md text-zinc-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:text-rose-400 dark:hover:bg-rose-500/10 disabled:opacity-50 transition-colors cursor-pointer"
+                  title="Delete event"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>

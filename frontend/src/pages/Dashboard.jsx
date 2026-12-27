@@ -1,185 +1,332 @@
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { CalendarDays, Target, CheckCircle2, AlertTriangle, ListTodo, Plus, Calendar } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  CalendarDays,
+  CheckCircle2,
+  Target,
+  Clock,
+  ArrowRight,
+  MapPin,
+} from 'lucide-react';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import MetricCard from '../components/dashboard/MetricCard';
 import CountdownSlider from '../components/dashboard/CountdownSlider';
 import EventCard from '../components/dashboard/EventCard';
-import FocusCard from '../components/dashboard/FocusCard';
 import MiniCalendar from '../components/dashboard/MiniCalendar';
 import EventDetailsModal from '../components/events/EventDetailsModal';
-import { currentUser, dashboardMetrics } from '../data/mockData';
+import { useAuth } from '../context/AuthContext';
 import { useEvents } from '../context/EventContext';
-
-export default function Dashboard() {
-  const { events, focusTasks, addFocusTask } = useEvents();
-  const [newTaskTitle, setNewTaskTitle] = useState('');
-  const [selectedEvent, setSelectedEvent] = useState(null);
-  
-  const greeting = getGreeting();
-  const currentDate = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-
-  // Get upcoming events only (sorted by date)
-  const upcomingEvents = events
-    .filter((e) => e.status === 'UPCOMING')
-    .sort((a, b) => new Date(a.date) - new Date(b.date))
-    .slice(0, 4);
-
-  const handleAddTask = (e) => {
-    e.preventDefault();
-    if (!newTaskTitle.trim()) return;
-    addFocusTask(newTaskTitle.trim());
-    setNewTaskTitle('');
-  };
-
-  return (
-    <div className="max-w-7xl mx-auto space-y-6">
-      {/* ========== HERO GREETING ========== */}
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-        className="bg-white/50 dark:bg-[#0a0a0a]/50 backdrop-blur-xl border border-gray-200 dark:border-[#1a1a1a] rounded-2xl p-6 lg:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-      >
-        <div>
-          <h1 className="text-3xl lg:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600 dark:from-indigo-400 dark:to-purple-400 pb-1">
-            {greeting}, {currentUser.name}
-          </h1>
-          <p className="text-gray-500 dark:text-[#888888] mt-2 font-medium">
-            Here's what's happening with your events today.
-          </p>
-        </div>
-        <div className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-[#111111] border border-gray-200 dark:border-[#222222] rounded-xl text-gray-700 dark:text-[#cccccc] shadow-sm">
-          <Calendar className="w-4 h-4 text-indigo-500 dark:text-indigo-400" />
-          <span className="text-sm font-medium">{currentDate}</span>
-        </div>
-      </motion.div>
-
-      {/* ========== METRIC CARDS ========== */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <MetricCard
-          title="Upcoming Events"
-          value={dashboardMetrics.upcomingEvents}
-          icon={CalendarDays}
-          color="bg-indigo-50 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-400"
-        />
-        <MetricCard
-          title="Milestones"
-          value={dashboardMetrics.milestones}
-          icon={Target}
-          color="bg-purple-50 text-purple-600 dark:bg-purple-950 dark:text-purple-400"
-        />
-        <MetricCard
-          title="Completed"
-          value={dashboardMetrics.completedEvents}
-          icon={CheckCircle2}
-          color="bg-green-50 text-green-600 dark:bg-green-950 dark:text-green-400"
-        />
-        <MetricCard
-          title="Urgent Deadlines"
-          value={dashboardMetrics.urgentDeadlines}
-          icon={AlertTriangle}
-          color="bg-red-50 text-red-600 dark:bg-red-950 dark:text-red-400"
-        />
-      </div>
-
-      {/* ========== MAIN CONTENT GRID ========== */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left column: Countdown + Events */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Next Important Event Slider */}
-          <CountdownSlider events={events} />
-
-          {/* Upcoming Events */}
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-                Upcoming Events
-              </h2>
-              <a
-                href="/events"
-                className="text-sm text-indigo-500 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium"
-              >
-                View All →
-              </a>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {upcomingEvents.map((event, idx) => (
-                <div key={event.id} onClick={() => setSelectedEvent(event)} className="cursor-pointer">
-                  <EventCard event={event} index={idx} />
-                </div>
-              ))}
-              {upcomingEvents.length === 0 && (
-                <div className="col-span-2 text-center py-8 text-gray-500 dark:text-[#555555]">
-                  No upcoming events right now.
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Right column: Focus + Calendar */}
-        <div className="space-y-6">
-          {/* Today's Focus */}
-          <div className="bg-white dark:bg-[#0a0a0a] border border-gray-200 dark:border-[#1a1a1a] rounded-2xl p-5">
-            <div className="flex items-center gap-2 mb-4">
-              <ListTodo className="w-5 h-5 text-gray-500 dark:text-[#888888]" />
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-                Today's Focus
-              </h2>
-            </div>
-            
-            {/* Add Task Input */}
-            <form onSubmit={handleAddTask} className="flex gap-2 mb-4">
-              <input
-                type="text"
-                placeholder="What's your focus today?"
-                value={newTaskTitle}
-                onChange={(e) => setNewTaskTitle(e.target.value)}
-                className="flex-1 bg-gray-50 dark:bg-[#111111] border border-gray-200 dark:border-[#222222] rounded-lg px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-              <button
-                type="submit"
-                disabled={!newTaskTitle.trim()}
-                className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-lg px-3 py-2 flex items-center justify-center transition-colors"
-              >
-                <Plus className="w-4 h-4" />
-              </button>
-            </form>
-
-            {/* Task List */}
-            <div className="space-y-2">
-              {focusTasks.length > 0 ? (
-                focusTasks.map((task, idx) => (
-                  <FocusCard key={task.id} task={task} index={idx} />
-                ))
-              ) : (
-                <p className="text-sm text-gray-500 dark:text-[#555555] text-center py-4">
-                  No focus tasks yet. Add one above!
-                </p>
-              )}
-            </div>
-          </div>
-
-          {/* Mini Calendar */}
-          <div className="bg-white dark:bg-[#0a0a0a] border border-gray-200 dark:border-[#1a1a1a] rounded-2xl p-5">
-            <MiniCalendar onEventClick={(event) => setSelectedEvent(event)} />
-          </div>
-        </div>
-      </div>
-
-      {/* Modals */}
-      <EventDetailsModal 
-        event={events.find(e => e.id === selectedEvent?.id) || selectedEvent} 
-        isOpen={!!selectedEvent} 
-        onClose={() => setSelectedEvent(null)} 
-      />
-    </div>
-  );
-}
+import { api } from '../services/api';
+import {
+  CATEGORY_CHART_COLORS,
+  formatEnumLabel,
+  formatTime,
+  toDateKey,
+} from '../utils/formatters';
 
 function getGreeting() {
   const hour = new Date().getHours();
-  if (hour < 12) return 'Good Morning';
-  if (hour < 17) return 'Good Afternoon';
-  return 'Good Evening';
+  if (hour < 12) return 'Good morning';
+  if (hour < 17) return 'Good afternoon';
+  return 'Good evening';
+}
+
+export default function Dashboard() {
+  const { user } = useAuth();
+  const { events, loading: eventsLoading, dashboardRevision } = useEvents();
+  const [stats, setStats] = useState(null);
+  const [statsLoading, setStatsLoading] = useState(true);
+  const [selectedEvent, setSelectedEvent] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    setStatsLoading(true);
+    api
+      .getDashboard()
+      .then((data) => {
+        if (active) setStats(data);
+      })
+      .catch(() => {
+        // Fallback stats computed from events if dashboard endpoint is unavailable
+      })
+      .finally(() => {
+        if (active) setStatsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [dashboardRevision]);
+
+  const metrics = stats || {
+    totalEvents: events.length,
+    upcomingEvents: events.filter((e) => e.status === 'UPCOMING').length,
+    completedEvents: events.filter((e) => e.status === 'COMPLETED').length,
+    cancelledEvents: events.filter((e) => e.status === 'CANCELLED').length,
+    totalMilestones: 0,
+  };
+
+  const todayKey = toDateKey(new Date());
+
+  const todaysEvents = useMemo(
+    () =>
+      events
+        .filter((e) => e.startDateTime && toDateKey(e.startDateTime) === todayKey)
+        .sort((a, b) => new Date(a.startDateTime) - new Date(b.startDateTime)),
+    [events, todayKey],
+  );
+
+  const upcomingEvents = useMemo(
+    () =>
+      events
+        .filter((e) => e.status === 'UPCOMING')
+        .sort((a, b) => new Date(a.startDateTime) - new Date(b.startDateTime))
+        .slice(0, 4),
+    [events],
+  );
+
+  const categoryData = useMemo(() => {
+    const counts = events.reduce((acc, e) => {
+      acc[e.category] = (acc[e.category] || 0) + 1;
+      return acc;
+    }, {});
+    return Object.entries(counts)
+      .map(([name, value]) => ({
+        name: formatEnumLabel(name),
+        raw: name,
+        value,
+        color: CATEGORY_CHART_COLORS[name] || '#71717a',
+      }))
+      .sort((a, b) => b.value - a.value);
+  }, [events]);
+
+  const formattedToday = new Date().toLocaleDateString('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+  });
+
+  const firstName = user?.name?.split(' ')[0] || 'there';
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+            {getGreeting()}, {firstName}
+          </h1>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-0.5 tabular-nums">
+            {formattedToday}
+          </p>
+        </div>
+      </div>
+
+      {/* 4 Metric Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {statsLoading ? (
+          Array.from({ length: 4 }).map((_, i) => (
+            <div
+              key={i}
+              className="h-[88px] rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 animate-pulse"
+            />
+          ))
+        ) : (
+          <>
+            <MetricCard
+              title="Total Events"
+              value={metrics.totalEvents}
+              icon={CalendarDays}
+            />
+            <MetricCard
+              title="Upcoming"
+              value={metrics.upcomingEvents}
+              icon={Clock}
+            />
+            <MetricCard
+              title="Completed"
+              value={metrics.completedEvents}
+              icon={CheckCircle2}
+            />
+            <MetricCard
+              title="Milestones"
+              value={metrics.totalMilestones}
+              icon={Target}
+            />
+          </>
+        )}
+      </div>
+
+      {/* Main Content Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left: Countdown + Upcoming Events */}
+        <div className="lg:col-span-2 space-y-6">
+          <CountdownSlider events={events} onEventClick={setSelectedEvent} />
+
+          <section>
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                Upcoming Events
+              </h2>
+              <Link
+                to="/events"
+                className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
+              >
+                View all
+                <ArrowRight className="w-3 h-3" />
+              </Link>
+            </div>
+
+            {eventsLoading ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {Array.from({ length: 2 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="h-36 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 animate-pulse"
+                  />
+                ))}
+              </div>
+            ) : upcomingEvents.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {upcomingEvents.map((event) => (
+                  <EventCard
+                    key={event.id}
+                    event={event}
+                    onClick={setSelectedEvent}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="rounded-lg border border-dashed border-zinc-300 dark:border-zinc-800 py-10 text-center">
+                <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                  No upcoming events
+                </p>
+              </div>
+            )}
+          </section>
+
+          {/* Minimal Event Distribution Donut Chart */}
+          {categoryData.length > 0 && (
+            <section className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
+              <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 mb-4">
+                Event Distribution
+              </h2>
+              <div className="flex flex-col sm:flex-row items-center gap-6">
+                <div className="w-40 h-40 shrink-0">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={categoryData}
+                        dataKey="value"
+                        nameKey="name"
+                        innerRadius={48}
+                        outerRadius={70}
+                        paddingAngle={3}
+                        stroke="none"
+                      >
+                        {categoryData.map((entry) => (
+                          <Cell key={entry.raw} fill={entry.color} />
+                        ))}
+                      </Pie>
+                      <Tooltip
+                        contentStyle={{
+                          borderRadius: '8px',
+                          border: '1px solid #27272a',
+                          backgroundColor: '#18181b',
+                          color: '#f4f4f5',
+                          fontSize: '12px',
+                        }}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+
+                <div className="grid grid-cols-2 gap-x-8 gap-y-2 w-full">
+                  {categoryData.map((item) => (
+                    <div
+                      key={item.raw}
+                      className="flex items-center justify-between text-xs"
+                    >
+                      <span className="inline-flex items-center gap-2 text-zinc-600 dark:text-zinc-400">
+                        <span
+                          className="w-2 h-2 rounded-full shrink-0"
+                          style={{ backgroundColor: item.color }}
+                        />
+                        {item.name}
+                      </span>
+                      <span className="font-medium text-zinc-900 dark:text-zinc-100 tabular-nums">
+                        {item.value}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
+        </div>
+
+        {/* Right: Today's Events + Mini Calendar */}
+        <div className="space-y-6">
+          <section className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                Today&apos;s Events
+              </h2>
+              <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 tabular-nums">
+                {todaysEvents.length}
+              </span>
+            </div>
+
+            {eventsLoading ? (
+              <div className="space-y-2">
+                {Array.from({ length: 2 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="h-14 rounded-md bg-zinc-100 dark:bg-zinc-800/60 animate-pulse"
+                  />
+                ))}
+              </div>
+            ) : todaysEvents.length > 0 ? (
+              <div className="divide-y divide-zinc-100 dark:divide-zinc-800/80">
+                {todaysEvents.map((event) => (
+                  <button
+                    key={event.id}
+                    type="button"
+                    onClick={() => setSelectedEvent(event)}
+                    className="w-full text-left py-2.5 first:pt-0 last:pb-0 group cursor-pointer"
+                  >
+                    <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors truncate">
+                      {event.title}
+                    </p>
+                    <div className="flex items-center gap-3 mt-1 text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
+                      <span>{formatTime(event.startDateTime)}</span>
+                      {event.location && (
+                        <span className="inline-flex items-center gap-1 truncate">
+                          <MapPin className="w-3 h-3 shrink-0" />
+                          {event.location}
+                        </span>
+                      )}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 py-6 text-center">
+                No events scheduled for today.
+              </p>
+            )}
+          </section>
+
+          <section className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
+            <MiniCalendar events={events} onEventClick={setSelectedEvent} />
+          </section>
+        </div>
+      </div>
+
+      <EventDetailsModal
+        event={events.find((e) => e.id === selectedEvent?.id) || selectedEvent}
+        isOpen={Boolean(selectedEvent)}
+        onClose={() => setSelectedEvent(null)}
+      />
+    </div>
+  );
 }
