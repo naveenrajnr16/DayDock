@@ -1,0 +1,8 @@
+frontend/
+node_modules/
+target/
+.git/
+.agents/
+.vscode/
+.idea/
+*.log

@@ -39,6 +39,8 @@ public class SecurityConfig {
 
             // Configure URL-based authorization
             .authorizeHttpRequests(auth -> auth
+                // Allow public access to health check
+                .requestMatchers("/api/health").permitAll()
                 // Allow public access to auth endpoints
                 .requestMatchers("/api/auth/**").permitAll()
                 // Allow public access to Swagger UI
