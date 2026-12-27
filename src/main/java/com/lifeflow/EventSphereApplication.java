@@ -4,7 +4,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 /**
- * EventSphere Application - Smart Event and Milestone Management System.
+ * DayDock Application - Smart Event Scheduler and Manager.
  * This is the main entry point for the Spring Boot application.
  */
 @SpringBootApplication

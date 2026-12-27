@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X, CalendarDays, MapPin, Clock, Edit2, Trash2, CheckCircle2 } from 'lucide-react';
+import { X, CalendarDays, MapPin, Clock, Edit2, Trash2, CheckCircle2, Lock } from 'lucide-react';
 import { useEvents } from '../../context/EventContext';
 import { useToast } from '../../context/ToastContext';
 import TimePicker12Hour, {
@@ -8,6 +8,7 @@ import TimePicker12Hour, {
   toLocalDateTimeFrom12Hour,
 } from './TimePicker12Hour';
 import DatePicker from './DatePicker';
+import PrivateEventToggle from './PrivateEventToggle';
 import {
   CATEGORIES,
   PRIORITIES,
@@ -41,6 +42,7 @@ export default function EventDetailsModal({ event, isOpen, onClose }) {
         category: event.category || 'WORK',
         priority: event.priority || 'MEDIUM',
         status: event.status || 'UPCOMING',
+        isPrivate: Boolean(event.isPrivate),
       });
       setIsEditing(false);
     }
@@ -60,6 +62,7 @@ export default function EventDetailsModal({ event, isOpen, onClose }) {
     category: event.category,
     priority: event.priority,
     status: event.status,
+    isPrivate: Boolean(event.isPrivate),
     ...overrides,
   });
 
@@ -86,6 +89,7 @@ export default function EventDetailsModal({ event, isOpen, onClose }) {
         category: formData.category,
         priority: formData.priority,
         status: formData.status,
+        isPrivate: Boolean(formData.isPrivate),
       });
       setIsEditing(false);
     } catch (err) {
@@ -315,6 +319,11 @@ export default function EventDetailsModal({ event, isOpen, onClose }) {
                     </div>
                   </div>
 
+                  <PrivateEventToggle
+                    checked={Boolean(formData.isPrivate)}
+                    onChange={(isPrivate) => setFormData((prev) => ({ ...prev, isPrivate }))}
+                  />
+
                   <div className="pt-4 border-t border-black/[0.05] dark:border-white/[0.07] flex justify-end gap-2.5">
                     <button
                       type="button"
@@ -345,6 +354,12 @@ export default function EventDetailsModal({ event, isOpen, onClose }) {
                       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${getStatusColor(event.status)}`}>
                         {formatEnumLabel(event.status)}
                       </span>
+                      {event.isPrivate && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-black/[0.06] text-[#1D1D1F] dark:bg-white/[0.1] dark:text-[#F5F5F7]">
+                          <Lock className="w-3 h-3" />
+                          Private
+                        </span>
+                      )}
                     </div>
 
                     <h3 className="text-xl font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">

@@ -41,11 +41,13 @@ export default function Login() {
         className="w-full max-w-[380px]"
       >
         <div className="text-center mb-7">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-[14px] bg-[#0071E3] dark:bg-[#0A84FF] shadow-[0_6px_20px_rgba(0,113,227,0.3)] mb-4">
-            <span className="text-[15px] font-bold text-white tracking-tight">ES</span>
-          </div>
+          <img
+            src="/logo.png"
+            alt="DayDock"
+            className="w-12 h-12 mx-auto rounded-xl border border-black/10 dark:border-white/15 overflow-hidden object-cover mb-4"
+          />
           <h1 className="text-[26px] font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
-            Sign in to EventSphere
+            Sign in to DayDock
           </h1>
           <p className="text-[14px] text-[#86868B] dark:text-[#98989D] mt-1">
             Your events, calendar, and milestones.

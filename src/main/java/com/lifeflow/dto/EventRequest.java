@@ -1,5 +1,6 @@
 package com.lifeflow.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.lifeflow.enums.Category;
 import com.lifeflow.enums.Priority;
 import com.lifeflow.enums.Status;
@@ -44,4 +45,8 @@ public class EventRequest {
     // Event status (UPCOMING, COMPLETED, CANCELLED) - required
     @NotNull
     private Status status;
+
+    // Optional private flag - when true, sensitive fields are AES-256-GCM encrypted at rest
+    @JsonProperty("isPrivate")
+    private boolean isPrivate = false;
 }

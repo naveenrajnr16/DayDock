@@ -1,8 +1,10 @@
 package com.lifeflow.exception;
 
 import com.lifeflow.dto.ApiResponse;
+import com.lifeflow.service.AssistantService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -38,6 +40,27 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body(ApiResponse.error(ex.getMessage()));
+    }
+
+    /**
+     * Handles AI Assistant configuration, rate-limit (429), and upstream errors cleanly.
+     */
+    @ExceptionHandler(AssistantService.AssistantServiceException.class)
+    public ResponseEntity<ApiResponse<?>> handleAssistantException(AssistantService.AssistantServiceException ex) {
+        return ResponseEntity
+                .status(ex.getStatusCode())
+                .body(ApiResponse.error(ex.getMessage()));
+    }
+
+    /**
+     * Handles cross-user ownership / IDOR access violations.
+     * Returns HTTP 403 (Forbidden) with a clean JSON message.
+     */
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ApiResponse<?>> handleAccessDeniedException(AccessDeniedException ex) {
+        return ResponseEntity
+                .status(HttpStatus.FORBIDDEN)
+                .body(ApiResponse.error("Access denied."));
     }
 
     /**

@@ -7,7 +7,9 @@ import com.lifeflow.entity.User;
 import com.lifeflow.exception.ResourceNotFoundException;
 import com.lifeflow.repository.EventRepository;
 import com.lifeflow.repository.UserRepository;
+import com.lifeflow.security.EncryptionUtil;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,7 +17,8 @@ import java.util.stream.Collectors;
 
 /**
  * Service class for event operations.
- * Handles CRUD operations for events, scoped to the authenticated user.
+ * Handles CRUD operations strictly scoped to the authenticated user,
+ * with AES-256-GCM encryption at rest for private events.
  */
 @Service
 public class EventService {
@@ -26,138 +29,104 @@ public class EventService {
     @Autowired
     private UserRepository userRepository;
 
-    /**
-     * Get all events for the authenticated user.
-     */
+    @Autowired
+    private EncryptionUtil encryptionUtil;
+
     public List<EventResponse> getAllEvents(String email) {
         User user = getUser(email);
 
-        // Fetch all events belonging to the user and map to response DTOs
         return eventRepository.findAllByUserId(user.getId())
                 .stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
     }
 
-    /**
-     * Get a specific event by ID for the authenticated user.
-     * Verifies that the event belongs to the user.
-     */
     public EventResponse getEventById(Long id, String email) {
         User user = getUser(email);
-
-        // Find the event by ID
-        Event event = eventRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Event not found with id: " + id));
-
-        // Verify that the event belongs to the authenticated user
-        if (!event.getUser().getId().equals(user.getId())) {
-            throw new ResourceNotFoundException("Event not found with id: " + id);
-        }
-
+        Event event = getOwnedEvent(id, user);
         return mapToResponse(event);
     }
 
-    /**
-     * Create a new event for the authenticated user.
-     */
     public EventResponse createEvent(EventRequest request, String email) {
         User user = getUser(email);
 
-        // Build the event entity from the request DTO
         Event event = new Event();
-        event.setTitle(request.getTitle());
-        event.setDescription(request.getDescription());
-        event.setStartDateTime(request.getStartDateTime());
-        event.setEndDateTime(request.getEndDateTime());
-        event.setLocation(request.getLocation());
-        event.setCategory(request.getCategory());
-        event.setPriority(request.getPriority());
-        event.setStatus(request.getStatus());
+        applyRequestFields(event, request);
         event.setUser(user);
 
-        // Save the event to the database
         Event savedEvent = eventRepository.save(event);
-
         return mapToResponse(savedEvent);
     }
 
-    /**
-     * Update an existing event for the authenticated user.
-     * Verifies ownership before updating.
-     */
     public EventResponse updateEvent(Long id, EventRequest request, String email) {
         User user = getUser(email);
+        Event event = getOwnedEvent(id, user);
 
-        // Find the event by ID
-        Event event = eventRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Event not found with id: " + id));
+        applyRequestFields(event, request);
 
-        // Verify that the event belongs to the authenticated user
-        if (!event.getUser().getId().equals(user.getId())) {
-            throw new ResourceNotFoundException("Event not found with id: " + id);
-        }
-
-        // Update the event fields with new values
-        event.setTitle(request.getTitle());
-        event.setDescription(request.getDescription());
-        event.setStartDateTime(request.getStartDateTime());
-        event.setEndDateTime(request.getEndDateTime());
-        event.setLocation(request.getLocation());
-        event.setCategory(request.getCategory());
-        event.setPriority(request.getPriority());
-        event.setStatus(request.getStatus());
-
-        // Save the updated event
         Event updatedEvent = eventRepository.save(event);
-
         return mapToResponse(updatedEvent);
     }
 
-    /**
-     * Delete an event for the authenticated user.
-     * Verifies ownership before deleting.
-     */
     public void deleteEvent(Long id, String email) {
         User user = getUser(email);
-
-        // Find the event by ID
-        Event event = eventRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Event not found with id: " + id));
-
-        // Verify that the event belongs to the authenticated user
-        if (!event.getUser().getId().equals(user.getId())) {
-            throw new ResourceNotFoundException("Event not found with id: " + id);
-        }
-
-        // Delete the event from the database
+        Event event = getOwnedEvent(id, user);
         eventRepository.delete(event);
     }
 
     // ==================== Private Helper Methods ====================
 
-    /**
-     * Convert an Event entity to an EventResponse DTO.
-     */
+    private Event getOwnedEvent(Long id, User user) {
+        Event event = eventRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Event not found with id: " + id));
+
+        if (!event.getUser().getId().equals(user.getId())) {
+            throw new AccessDeniedException("Access denied.");
+        }
+        return event;
+    }
+
+    private void applyRequestFields(Event event, EventRequest request) {
+        boolean isPrivate = request.isPrivate();
+        event.setPrivate(isPrivate);
+
+        if (isPrivate) {
+            event.setTitle(encryptionUtil.encrypt(request.getTitle()));
+            event.setDescription(encryptionUtil.encrypt(request.getDescription()));
+            event.setLocation(encryptionUtil.encrypt(request.getLocation()));
+        } else {
+            event.setTitle(request.getTitle());
+            event.setDescription(request.getDescription());
+            event.setLocation(request.getLocation());
+        }
+
+        event.setStartDateTime(request.getStartDateTime());
+        event.setEndDateTime(request.getEndDateTime());
+        event.setCategory(request.getCategory());
+        event.setPriority(request.getPriority());
+        event.setStatus(request.getStatus());
+    }
+
     private EventResponse mapToResponse(Event event) {
+        String title = event.isPrivate() ? encryptionUtil.decrypt(event.getTitle()) : event.getTitle();
+        String description = event.isPrivate() ? encryptionUtil.decrypt(event.getDescription()) : event.getDescription();
+        String location = event.isPrivate() ? encryptionUtil.decrypt(event.getLocation()) : event.getLocation();
+
         return new EventResponse(
                 event.getId(),
-                event.getTitle(),
-                event.getDescription(),
+                title,
+                description,
                 event.getStartDateTime(),
                 event.getEndDateTime(),
-                event.getLocation(),
+                location,
                 event.getCategory(),
                 event.getPriority(),
                 event.getStatus(),
+                event.isPrivate(),
                 event.getCreatedAt()
         );
     }
 
-    /**
-     * Get the User entity by email.
-     * Throws ResourceNotFoundException if the user is not found.
-     */
     private User getUser(String email) {
         return userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with email: " + email));

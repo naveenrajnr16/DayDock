@@ -12,10 +12,10 @@
     </parent>
 
     <groupId>com.lifeflow</groupId>
-    <artifactId>eventsphere</artifactId>
+    <artifactId>daydock-backend</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>EventSphere</name>
-    <description>Smart Event and Milestone Management System</description>
+    <name>DayDock Backend</name>
+    <description>DayDock Backend - Smart Event Scheduler and Manager</description>
 
     <properties>
         <java.version>17</java.version>

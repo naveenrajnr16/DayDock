@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Navbar from './Navbar';
 import MobileTabBar from './MobileTabBar';
+import AssistantWidget from '../assistant/AssistantWidget';
 import AddEventModal from '../events/AddEventModal';
 import { useEvents } from '../../context/EventContext';
 
@@ -44,6 +45,7 @@ export default function AppLayout() {
       </div>
 
       <MobileTabBar />
+      <AssistantWidget />
 
       <AddEventModal
         isOpen={isAddEventOpen}

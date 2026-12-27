@@ -1,5 +1,6 @@
 package com.lifeflow.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.lifeflow.enums.Category;
 import com.lifeflow.enums.Priority;
 import com.lifeflow.enums.Status;
@@ -43,6 +44,10 @@ public class EventResponse {
 
     // Event status
     private Status status;
+
+    // Whether the event is marked private (encrypted at rest)
+    @JsonProperty("isPrivate")
+    private boolean isPrivate;
 
     // Timestamp when the event was created
     private LocalDateTime createdAt;

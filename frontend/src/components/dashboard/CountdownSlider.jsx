@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, MapPin, Clock, CalendarDays } from 'lucide-react';
+import { ChevronLeft, ChevronRight, MapPin, Clock, CalendarDays, Lock, Eye, EyeOff } from 'lucide-react';
 import {
   formatDate,
   formatEnumLabel,
@@ -10,6 +10,16 @@ import {
 
 export default function CountdownSlider({ events, onEventClick }) {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [revealedIds, setRevealedIds] = useState(() => new Set());
+
+  const toggleReveal = (id) => {
+    setRevealedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   const upcomingEvents = useMemo(() => {
     const now = new Date();
@@ -44,6 +54,7 @@ export default function CountdownSlider({ events, onEventClick }) {
   }
 
   const currentEvent = upcomingEvents[currentIndex];
+  const isMasked = Boolean(currentEvent.isPrivate) && !revealedIds.has(currentEvent.id);
   const handleNext = () => setCurrentIndex((prev) => (prev + 1) % upcomingEvents.length);
   const handlePrev = () =>
     setCurrentIndex((prev) => (prev - 1 + upcomingEvents.length) % upcomingEvents.length);
@@ -59,6 +70,12 @@ export default function CountdownSlider({ events, onEventClick }) {
           <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${getCategoryColor(currentEvent.category)}`}>
             {formatEnumLabel(currentEvent.category)}
           </span>
+          {currentEvent.isPrivate && (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-black/[0.06] text-[#1D1D1F] dark:bg-white/[0.1] dark:text-[#F5F5F7]">
+              <Lock className="w-3 h-3" />
+              Private
+            </span>
+          )}
         </div>
 
         {upcomingEvents.length > 1 && (
@@ -97,9 +114,24 @@ export default function CountdownSlider({ events, onEventClick }) {
             className="min-w-0 cursor-pointer group"
             onClick={() => onEventClick?.(currentEvent)}
           >
-            <h3 className="text-[20px] font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7] group-hover:text-[#0071E3] dark:group-hover:text-[#0A84FF] transition-colors truncate">
-              {currentEvent.title}
-            </h3>
+            <div className="flex items-center gap-2 min-w-0">
+              <h3 className="text-[20px] font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7] group-hover:text-[#0071E3] dark:group-hover:text-[#0A84FF] transition-colors truncate">
+                {isMasked ? 'Private Event' : currentEvent.title}
+              </h3>
+              {currentEvent.isPrivate && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleReveal(currentEvent.id);
+                  }}
+                  className="p-1.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7] shrink-0 cursor-pointer"
+                  aria-label={isMasked ? 'Reveal private event details' : 'Hide private event details'}
+                >
+                  {isMasked ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                </button>
+              )}
+            </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-1.5 text-[13px] text-[#86868B] dark:text-[#98989D]">
               <span className="inline-flex items-center gap-1.5 tabular-nums">
                 <Clock className="w-3.5 h-3.5" />
@@ -108,7 +140,7 @@ export default function CountdownSlider({ events, onEventClick }) {
               {currentEvent.location && (
                 <span className="inline-flex items-center gap-1.5 truncate">
                   <MapPin className="w-3.5 h-3.5 shrink-0" />
-                  {currentEvent.location}
+                  {isMasked ? 'Hidden location' : currentEvent.location}
                 </span>
               )}
             </div>

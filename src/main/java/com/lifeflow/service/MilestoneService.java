@@ -9,6 +9,7 @@ import com.lifeflow.exception.ResourceNotFoundException;
 import com.lifeflow.repository.MilestoneRepository;
 import com.lifeflow.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -43,7 +44,7 @@ public class MilestoneService {
                 .orElseThrow(() -> new ResourceNotFoundException("Milestone not found with id: " + id));
 
         if (!milestone.getUser().getId().equals(user.getId())) {
-            throw new ResourceNotFoundException("Milestone not found with id: " + id);
+            throw new AccessDeniedException("Access denied.");
         }
 
         return mapToResponse(milestone);
@@ -74,7 +75,7 @@ public class MilestoneService {
                 .orElseThrow(() -> new ResourceNotFoundException("Milestone not found with id: " + id));
 
         if (!milestone.getUser().getId().equals(user.getId())) {
-            throw new ResourceNotFoundException("Milestone not found with id: " + id);
+            throw new AccessDeniedException("Access denied.");
         }
 
         int progress = clampProgress(request.getProgress());
@@ -98,7 +99,7 @@ public class MilestoneService {
                 .orElseThrow(() -> new ResourceNotFoundException("Milestone not found with id: " + id));
 
         if (!milestone.getUser().getId().equals(user.getId())) {
-            throw new ResourceNotFoundException("Milestone not found with id: " + id);
+            throw new AccessDeniedException("Access denied.");
         }
 
         milestoneRepository.delete(milestone);

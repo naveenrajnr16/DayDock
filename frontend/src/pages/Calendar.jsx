@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Clock, MapPin } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock, MapPin, Lock, Eye, EyeOff } from 'lucide-react';
 import { useEvents } from '../context/EventContext';
 import EventDetailsModal from '../components/events/EventDetailsModal';
 import {
@@ -57,6 +57,16 @@ export default function CalendarPage() {
   const [currentYear, setCurrentYear] = useState(today.getFullYear());
   const [selectedDate, setSelectedDate] = useState(todayString);
   const [selectedEvent, setSelectedEvent] = useState(null);
+  const [revealedIds, setRevealedIds] = useState(() => new Set());
+
+  const toggleReveal = (id) => {
+    setRevealedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   const calendarDays = useMemo(
     () => buildCalendarDays(currentYear, currentMonth),
@@ -237,33 +247,58 @@ export default function CalendarPage() {
                   No events scheduled.
                 </p>
               ) : (
-                selectedEvents.map((evt) => (
-                  <button
-                    key={evt.id}
-                    type="button"
-                    onClick={() => setSelectedEvent(evt)}
-                    className="w-full text-left p-3.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E]/80 hover:bg-[#EBEBF0] dark:hover:bg-[#2C2C2E] transition-all active:scale-[0.98] cursor-pointer"
-                  >
-                    <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold ${getCategoryColor(evt.category)}`}>
-                        {formatEnumLabel(evt.category)}
-                      </span>
-                      <span className="inline-flex items-center gap-1 text-[11.5px] text-[#86868B] dark:text-[#98989D] tabular-nums">
-                        <Clock className="w-3 h-3" />
-                        {formatTime(evt.startDateTime)}
-                      </span>
+                selectedEvents.map((evt) => {
+                  const isMasked = Boolean(evt.isPrivate) && !revealedIds.has(evt.id);
+                  return (
+                    <div
+                      key={evt.id}
+                      onClick={() => setSelectedEvent(evt)}
+                      className="w-full text-left p-3.5 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E]/80 hover:bg-[#EBEBF0] dark:hover:bg-[#2C2C2E] transition-all active:scale-[0.98] cursor-pointer"
+                    >
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                        <div className="flex items-center gap-1.5">
+                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold ${getCategoryColor(evt.category)}`}>
+                            {formatEnumLabel(evt.category)}
+                          </span>
+                          {evt.isPrivate && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-black/[0.06] text-[#1D1D1F] dark:bg-white/[0.1] dark:text-[#F5F5F7]">
+                              <Lock className="w-2.5 h-2.5" />
+                              Private
+                            </span>
+                          )}
+                        </div>
+                        <span className="inline-flex items-center gap-1 text-[11.5px] text-[#86868B] dark:text-[#98989D] tabular-nums">
+                          <Clock className="w-3 h-3" />
+                          {formatTime(evt.startDateTime)}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-[14px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
+                          {isMasked ? 'Private Event' : evt.title}
+                        </p>
+                        {evt.isPrivate && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleReveal(evt.id);
+                            }}
+                            className="p-1 rounded-full text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7] shrink-0 cursor-pointer"
+                            aria-label={isMasked ? 'Reveal private event' : 'Hide private event'}
+                          >
+                            {isMasked ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                          </button>
+                        )}
+                      </div>
+                      {evt.location && (
+                        <p className="flex items-center gap-1 text-[12px] text-[#86868B] dark:text-[#98989D] mt-1 truncate">
+                          <MapPin className="w-3 h-3 shrink-0" />
+                          {isMasked ? 'Hidden location' : evt.location}
+                        </p>
+                      )}
                     </div>
-                    <p className="text-[14px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
-                      {evt.title}
-                    </p>
-                    {evt.location && (
-                      <p className="flex items-center gap-1 text-[12px] text-[#86868B] dark:text-[#98989D] mt-1 truncate">
-                        <MapPin className="w-3 h-3 shrink-0" />
-                        {evt.location}
-                      </p>
-                    )}
-                  </button>
-                ))
+                  );
+                })
               )}
             </motion.div>
           </AnimatePresence>

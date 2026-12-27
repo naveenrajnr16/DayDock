@@ -7,6 +7,9 @@ import {
   Clock,
   ArrowRight,
   MapPin,
+  Lock,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import MetricCard from '../components/dashboard/MetricCard';
@@ -37,6 +40,16 @@ export default function Dashboard() {
   const [stats, setStats] = useState(null);
   const [statsLoading, setStatsLoading] = useState(true);
   const [selectedEvent, setSelectedEvent] = useState(null);
+  const [revealedTodayIds, setRevealedTodayIds] = useState(() => new Set());
+
+  const toggleRevealToday = (id) => {
+    setRevealedTodayIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   useEffect(() => {
     let active = true;
@@ -297,27 +310,45 @@ export default function Dashboard() {
               </div>
             ) : todaysEvents.length > 0 ? (
               <div className="space-y-2">
-                {todaysEvents.map((event) => (
-                  <button
-                    key={event.id}
-                    type="button"
-                    onClick={() => setSelectedEvent(event)}
-                    className="w-full text-left p-3 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E]/70 hover:bg-[#EBEBF0] dark:hover:bg-[#2C2C2E] transition-all active:scale-[0.98] group cursor-pointer"
-                  >
-                    <p className="text-[13.5px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] group-hover:text-[#0071E3] dark:group-hover:text-[#0A84FF] transition-colors truncate">
-                      {event.title}
-                    </p>
-                    <div className="flex items-center gap-3 mt-1 text-[12px] text-[#86868B] dark:text-[#98989D] tabular-nums">
-                      <span>{formatTime(event.startDateTime)}</span>
-                      {event.location && (
-                        <span className="inline-flex items-center gap-1 truncate">
-                          <MapPin className="w-3 h-3 shrink-0" />
-                          {event.location}
-                        </span>
-                      )}
+                {todaysEvents.map((event) => {
+                  const isMasked = Boolean(event.isPrivate) && !revealedTodayIds.has(event.id);
+                  return (
+                    <div
+                      key={event.id}
+                      onClick={() => setSelectedEvent(event)}
+                      className="w-full text-left p-3 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E]/70 hover:bg-[#EBEBF0] dark:hover:bg-[#2C2C2E] transition-all active:scale-[0.98] group cursor-pointer"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] group-hover:text-[#0071E3] dark:group-hover:text-[#0A84FF] transition-colors truncate">
+                          {event.isPrivate && <Lock className="w-3 h-3 text-[#86868B] shrink-0" />}
+                          <span className="truncate">{isMasked ? 'Private Event' : event.title}</span>
+                        </p>
+                        {event.isPrivate && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleRevealToday(event.id);
+                            }}
+                            className="p-1 rounded-full text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7] shrink-0 cursor-pointer"
+                            aria-label={isMasked ? 'Reveal private event' : 'Hide private event'}
+                          >
+                            {isMasked ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                          </button>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-3 mt-1 text-[12px] text-[#86868B] dark:text-[#98989D] tabular-nums">
+                        <span>{formatTime(event.startDateTime)}</span>
+                        {event.location && (
+                          <span className="inline-flex items-center gap-1 truncate">
+                            <MapPin className="w-3 h-3 shrink-0" />
+                            {isMasked ? 'Hidden location' : event.location}
+                          </span>
+                        )}
+                      </div>
                     </div>
-                  </button>
-                ))}
+                  );
+                })}
               </div>
             ) : (
               <p className="text-[13px] text-[#86868B] dark:text-[#98989D] py-8 text-center">

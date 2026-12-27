@@ -1,21 +1,19 @@
-# EventSphere-Backend
-EventSphere - Smart Event Scheduler & Manager
+# DayDock — Smart Event Scheduler & Manager
 
-A RESTful backend service powering **EventSphere**, built with Spring Boot 3.4.1, Java 17, Spring Security (JWT), and MySQL. Follows a layered architecture (Controller, Service, Repository) with interactive OpenAPI/Swagger documentation.
+A full-stack event scheduling, milestone tracking, and privacy-first AI schedule assistant platform (**DayDock**), built with **Spring Boot 3.4.1** (Java 17, Spring Security + JWT, AES-256-GCM encryption, Google Gemini API, MySQL) and **React 19** (Vite 8, Tailwind CSS v4, Framer Motion).
 
 ## Tech Stack
-- **Language:** Java 17
-- **Framework:** Spring Boot 3.4.1
-- **Security:** Spring Security, Stateless JWT (`jjwt` 0.12.6), BCrypt
-- **Database:** MySQL, Spring Data JPA
-- **Utilities & Docs:** Lombok, Springdoc OpenAPI / Swagger UI
+- **Backend:** Java 17, Spring Boot 3.4.1, Spring Security (stateless JWT, BCrypt), Spring Data JPA, MySQL, Lombok, Springdoc OpenAPI / Swagger UI
+- **Frontend:** React 19, Vite 8, Tailwind CSS v4, React Router v7, Framer Motion, Recharts, Lucide React
+- **AI:** Google Gemini API (`gemini-3.5-flash-lite`) via Spring Boot `RestClient`
 
 ## Features
-- **Stateless JWT Authentication:** User registration, login, BCrypt password hashing, and profile/password management.
-- **Events CRUD:** Create, retrieve, update, and delete scheduled events scoped to the authenticated user.
-- **Milestones CRUD:** Track long-term goals with `0%–100%` progress validation and automatic completion status syncing.
-- **Dashboard Aggregation:** Single-endpoint summary of event counts, upcoming deadlines, and milestone stats.
-- **CORS & API Docs:** Pre-configured CORS for local React/Vite clients (`localhost:3000`, `localhost:5173`) and Swagger UI.
+- **Stateless JWT Authentication:** Register, login, profile username updates (email locked), and BCrypt password changes.
+- **Events CRUD & Calendar:** Full CRUD with interactive Apple-style Calendar Date Picker, 12-hour AM/PM time picker, monthly calendar view, and category/priority/status filtering.
+- **Private Events (AES-256-GCM):** Optional `isPrivate` toggle encrypts `title`, `description`, and `location` at rest in MySQL with random IVs and masks them in the UI by default.
+- **Milestones CRUD:** User-controlled `0%–100%` progress slider, inline card updates, "Mark Done" shortcut, and automatic status syncing (`COMPLETED` at `100%`).
+- **Privacy-First AI Schedule Assistant:** Floating Liquid Glass chat assistant backed by Gemini (`gemini-3.5-flash-lite`). Private events are **never** sent to the LLM—only their count is shared.
+- **Dashboard Aggregation:** Summary metric cards, Next Up live countdown banner, Today's Events, Upcoming Events, Mini Calendar, and Event Distribution chart.
 
 ## API Endpoints
 
@@ -25,41 +23,56 @@ Swagger UI: `http://localhost:8080/swagger-ui.html`
 | :--- | :--- | :--- | :--- |
 | **Auth** | `POST` | `/api/auth/register` | Public |
 | **Auth** | `POST` | `/api/auth/login` | Public |
+| **Users** | `PUT` | `/api/users/profile` | Authenticated |
+| **Users** | `PUT` | `/api/users/password` | Authenticated |
 | **Events** | `GET`, `POST` | `/api/events` | Authenticated |
 | **Events** | `GET`, `PUT`, `DELETE` | `/api/events/{id}` | Authenticated |
 | **Milestones** | `GET`, `POST` | `/api/milestones` | Authenticated |
 | **Milestones** | `GET`, `PUT`, `DELETE` | `/api/milestones/{id}` | Authenticated |
 | **Dashboard** | `GET` | `/api/dashboard` | Authenticated |
+| **AI Assistant** | `POST` | `/api/assistant/query` | Authenticated |
 
 ## Getting Started
 
 ### Prerequisites
 - Java 17+
 - Maven
+- Node.js 18+
 - MySQL 8+
 
-### Setup & Run
-1. Clone the repository:
-   ```bash
-   git clone [https://github.com/naveenrajnr16/EventSphere-Backend.git](https://github.com/naveenrajnr16/EventSphere-Backend.git)
-   cd EventSphere-Backend
+### Backend Setup & Run
+1. Create the MySQL database (or let Hibernate auto-create it):
+   ```sql
+   CREATE DATABASE daydock;
+   ```
 
-1. Create the MySQL database:
-    CREATE DATABASE eventsphere;
+2. Configure `src/main/resources/application.properties` (see `application.properties.example`):
+   ```properties
+   spring.application.name=daydock-backend
+   spring.datasource.url=jdbc:mysql://localhost:3306/daydock?createDatabaseIfNotExist=true
+   spring.datasource.username=YOUR_MYSQL_USERNAME
+   spring.datasource.password=YOUR_MYSQL_PASSWORD
+   spring.jpa.hibernate.ddl-auto=update
 
-2. Configure src/main/resources/application.properties:
-    spring.datasource.url=jdbc:mysql://localhost:3306/eventsphere
-    spring.datasource.username=YOUR_MYSQL_USERNAME
-    spring.datasource.password=YOUR_MYSQL_PASSWORD
-    spring.jpa.hibernate.ddl-auto=update
+   app.jwt.secret=YOUR_256_BIT_BASE64_SECRET
+   app.encryption.secret=YOUR_STRONG_AES_SECRET
+   gemini.api.key=${GEMINI_API_KEY:}
+   gemini.model=gemini-3.5-flash-lite
+   ```
 
-    jwt.secret=YOUR_256_BIT_SECRET_KEY
-    jwt.expiration=86400000
+3. Run the backend (optionally setting `GEMINI_API_KEY` for the AI assistant):
+   ```powershell
+   $env:GEMINI_API_KEY = 'YOUR_GEMINI_API_KEY'
+   mvn spring-boot:run
+   ```
+   The API starts on `http://localhost:8080`.
 
-3. Run the application:
-    mvn spring-boot:run
+### Frontend Setup & Run
+```powershell
+npm --prefix frontend install
+npm --prefix frontend run dev
+```
+The app starts on `http://localhost:5173`.
 
-    The server will start on http://localhost:8080.
-
-Author
-Naveenraju Selvaraju — @naveenrajnr16
+## Author
+Naveenraju Selvaraju — [@naveenrajnr16](https://github.com/naveenrajnr16)

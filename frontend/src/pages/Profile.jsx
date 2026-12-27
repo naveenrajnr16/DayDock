@@ -306,7 +306,7 @@ export default function Profile() {
             Session
           </p>
           <p className="text-[13px] text-[#86868B] dark:text-[#98989D] mt-0.5">
-            Sign out of EventSphere on this device.
+            Sign out of DayDock on this device.
           </p>
         </div>
         <button

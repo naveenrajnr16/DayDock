@@ -50,6 +50,9 @@ public class Event {
     @Column(nullable = false)
     private Status status;
 
+    @Column(name = "is_private", nullable = false, columnDefinition = "BOOLEAN DEFAULT FALSE")
+    private boolean isPrivate = false;
+
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 

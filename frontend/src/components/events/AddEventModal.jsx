@@ -8,6 +8,7 @@ import TimePicker12Hour, {
   toLocalDateTimeFrom12Hour,
 } from './TimePicker12Hour';
 import DatePicker from './DatePicker';
+import PrivateEventToggle from './PrivateEventToggle';
 import {
   CATEGORIES,
   PRIORITIES,
@@ -33,6 +34,7 @@ function getInitialState() {
     category: 'WORK',
     priority: 'MEDIUM',
     status: 'UPCOMING',
+    isPrivate: false,
   };
 }
 
@@ -70,6 +72,7 @@ export default function AddEventModal({ isOpen, onClose }) {
         category: formData.category,
         priority: formData.priority,
         status: formData.status,
+        isPrivate: Boolean(formData.isPrivate),
       });
       setFormData(getInitialState());
       onClose();
@@ -269,6 +272,11 @@ export default function AddEventModal({ isOpen, onClose }) {
                   </select>
                 </div>
               </div>
+
+              <PrivateEventToggle
+                checked={Boolean(formData.isPrivate)}
+                onChange={(isPrivate) => setFormData((prev) => ({ ...prev, isPrivate }))}
+              />
 
               <div className="pt-4 border-t border-black/[0.05] dark:border-white/[0.07] flex justify-end gap-2.5">
                 <button

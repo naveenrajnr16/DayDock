@@ -25,8 +25,16 @@ const ThemeContext = createContext();
 export function ThemeProvider({ children }) {
   // Initialize theme from localStorage, or default to 'light'
   const [theme, setTheme] = useState(() => {
-    const saved = localStorage.getItem('eventsphere-theme');
+    const saved = localStorage.getItem('daydock-theme');
     if (saved) return saved;
+
+    // Migrate legacy theme preference if present
+    const legacy = localStorage.getItem('eventsphere-theme');
+    if (legacy) {
+      localStorage.setItem('daydock-theme', legacy);
+      localStorage.removeItem('eventsphere-theme');
+      return legacy;
+    }
     
     // Check if user's system prefers dark mode
     if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
@@ -46,7 +54,7 @@ export function ThemeProvider({ children }) {
     }
     
     // Save to localStorage so the preference persists across page reloads
-    localStorage.setItem('eventsphere-theme', theme);
+    localStorage.setItem('daydock-theme', theme);
   }, [theme]);
 
   // Simple toggle function

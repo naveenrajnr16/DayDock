@@ -1,13 +1,27 @@
 /**
- * Centralized API client for the EventSphere Spring Boot backend.
+ * Centralized API client for the DayDock Spring Boot backend.
  *
  * - Attaches `Authorization: Bearer <token>` automatically when present.
  * - Unwraps the backend's `ApiResponse<T>` envelope (`{ success, message, data }`).
  * - Redirects to `/login` on `401 Unauthorized` (outside auth routes).
  */
 
-export const TOKEN_KEY = 'eventsphere_token';
-export const USER_KEY = 'eventsphere_user';
+export const TOKEN_KEY = 'daydock_token';
+export const USER_KEY = 'daydock_user';
+
+// One-time migration from legacy EventSphere storage keys
+if (typeof window !== 'undefined') {
+  const legacyToken = localStorage.getItem('eventsphere_token');
+  if (legacyToken && !localStorage.getItem(TOKEN_KEY)) {
+    localStorage.setItem(TOKEN_KEY, legacyToken);
+    localStorage.removeItem('eventsphere_token');
+  }
+  const legacyUser = localStorage.getItem('eventsphere_user');
+  if (legacyUser && !localStorage.getItem(USER_KEY)) {
+    localStorage.setItem(USER_KEY, legacyUser);
+    localStorage.removeItem('eventsphere_user');
+  }
+}
 
 const BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8080').replace(/\/$/, '');
 
@@ -90,6 +104,13 @@ export const api = {
     request('/api/users/password', {
       method: 'PUT',
       body: JSON.stringify(data),
+    }),
+
+  // AI Schedule Assistant (private events excluded server-side)
+  queryAssistant: (message) =>
+    request('/api/assistant/query', {
+      method: 'POST',
+      body: JSON.stringify({ message }),
     }),
 
   // Dashboard

@@ -22,12 +22,12 @@ public class SwaggerConfig {
         return new OpenAPI()
                 // API Information
                 .info(new Info()
-                        .title("EventSphere API")
-                        .description("Smart Event, Milestone & Deadline Management System API")
+                        .title("DayDock API — Smart Event Scheduler & Manager")
+                        .description("Smart Event Scheduler, Milestone & Manager API for DayDock")
                         .version("1.0.0")
                         .contact(new Contact()
-                                .name("EventSphere Team")
-                                .email("support@eventsphere.com")))
+                                .name("DayDock Team")
+                                .email("support@daydock.app")))
 
                 // Add JWT Security to Swagger UI
                 .addSecurityItem(new SecurityRequirement().addList("Bearer Authentication"))
