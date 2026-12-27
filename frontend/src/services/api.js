@@ -80,6 +80,18 @@ export const api = {
       body: JSON.stringify(data),
     }),
 
+  // User Profile & Password
+  updateProfile: (data) =>
+    request('/api/users/profile', {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
+  changePassword: (data) =>
+    request('/api/users/password', {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
+
   // Dashboard
   getDashboard: () => request('/api/dashboard'),
 

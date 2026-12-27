@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
-import { toDateKey } from '../../utils/formatters';
 
-const DAY_LABELS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+const DAY_LABELS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
 export default function MiniCalendar({ events = [], onEventClick }) {
   const today = new Date();
@@ -32,22 +31,17 @@ export default function MiniCalendar({ events = [], onEventClick }) {
     year: 'numeric',
   });
 
-  const todayKey = toDateKey(today);
-
   return (
     <div className="w-full">
-      <div className="flex items-center justify-between mb-3">
-        <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-          {monthName}
-        </h3>
-        <span className="text-[11px] text-zinc-400 tabular-nums">{todayKey}</span>
-      </div>
+      <h3 className="text-[14px] font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7] mb-3">
+        {monthName}
+      </h3>
 
       <div className="grid grid-cols-7 gap-1 mb-1">
-        {DAY_LABELS.map((label) => (
+        {DAY_LABELS.map((label, i) => (
           <div
-            key={label}
-            className="text-center text-[11px] font-medium text-zinc-400 dark:text-zinc-500 py-1"
+            key={`${label}-${i}`}
+            className="text-center text-[11px] font-semibold text-[#86868B] dark:text-[#98989D] py-1"
           >
             {label}
           </div>
@@ -67,15 +61,15 @@ export default function MiniCalendar({ events = [], onEventClick }) {
               key={day}
               type="button"
               onClick={() => hasEvent && onEventClick?.(dayEvent)}
-              className={`h-8 flex flex-col items-center justify-center rounded-md text-xs tabular-nums relative transition-colors ${
+              className={`h-8 flex flex-col items-center justify-center rounded-full text-[12.5px] tabular-nums relative transition-all active:scale-[0.94] ${
                 isToday
-                  ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 font-semibold'
-                  : 'text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                  ? 'bg-[#FF3B30] dark:bg-[#FF453A] text-white font-semibold shadow-[0_2px_6px_rgba(255,59,48,0.3)]'
+                  : 'text-[#1D1D1F] dark:text-[#F5F5F7] hover:bg-black/[0.05] dark:hover:bg-white/[0.08]'
               } ${hasEvent ? 'cursor-pointer' : 'cursor-default'}`}
             >
               {day}
               {hasEvent && !isToday && (
-                <span className="absolute bottom-1 w-1 h-1 rounded-full bg-indigo-500" />
+                <span className="absolute bottom-1 w-1 h-1 rounded-full bg-[#0071E3] dark:bg-[#0A84FF]" />
               )}
             </button>
           );

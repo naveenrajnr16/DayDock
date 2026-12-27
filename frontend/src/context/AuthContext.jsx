@@ -45,6 +45,14 @@ export function AuthProvider({ children }) {
     [persistAuth],
   );
 
+  const updateUser = useCallback((partial) => {
+    setUser((prev) => {
+      const next = { ...prev, ...partial };
+      localStorage.setItem(USER_KEY, JSON.stringify(next));
+      return next;
+    });
+  }, []);
+
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
@@ -60,6 +68,7 @@ export function AuthProvider({ children }) {
         isAuthenticated: Boolean(token),
         login,
         register,
+        updateUser,
         logout,
       }}
     >

@@ -1,4 +1,5 @@
-import { Sun, Moon, Search, Menu, Plus } from 'lucide-react';
+import { useState } from 'react';
+import { Sun, Moon, Search, Menu, Plus, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTheme } from '../../context/ThemeContext';
 import { useEvents } from '../../context/EventContext';
@@ -8,6 +9,7 @@ export default function Navbar({ onMenuClick }) {
   const { isDark, toggleTheme } = useTheme();
   const { searchQuery, setSearchQuery, setIsAddEventOpen } = useEvents();
   const { user } = useAuth();
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
   const initials = (user?.name || 'U')
     .split(' ')
@@ -17,61 +19,99 @@ export default function Navbar({ onMenuClick }) {
     .toUpperCase();
 
   return (
-    <header className="sticky top-0 z-30 h-14 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md border-b border-zinc-200 dark:border-zinc-800">
-      <div className="flex items-center justify-between gap-4 h-full px-4 lg:px-8">
-        {/* Left: Mobile menu + Search */}
-        <div className="flex items-center gap-3 flex-1 min-w-0">
-          <button
-            onClick={onMenuClick}
-            className="lg:hidden p-1.5 rounded-md text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 dark:hover:text-zinc-100 dark:hover:bg-zinc-800"
-            aria-label="Open menu"
-          >
-            <Menu className="w-4 h-4" />
-          </button>
-
-          <div className="flex items-center gap-2 w-full max-w-sm rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 px-2.5 py-1.5 focus-within:border-indigo-500 dark:focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/15 transition">
-            <Search className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-            <input
-              type="text"
-              placeholder="Search events..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="bg-transparent text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none w-full"
-            />
-          </div>
-        </div>
-
-        {/* Right: Actions */}
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            onClick={() => setIsAddEventOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium px-3 py-1.5 transition-colors cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">New Event</span>
-          </button>
-
-          <button
-            onClick={toggleTheme}
-            className="p-1.5 rounded-md text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-            title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-            aria-label="Toggle theme"
-          >
-            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
-
-          <Link
-            to="/profile"
-            className="ml-1 flex items-center gap-2 rounded-md p-1 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-            title={user?.name || 'Profile'}
-          >
-            <div className="w-7 h-7 rounded-full bg-zinc-200 dark:bg-zinc-800 border border-zinc-300/70 dark:border-zinc-700 flex items-center justify-center">
-              <span className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-200">
-                {initials}
-              </span>
+    <header className="sticky top-0 z-30 h-16 bg-white/70 dark:bg-white/[0.04] backdrop-blur-2xl border-b border-black/[0.06] dark:border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]">
+      <div className="flex items-center justify-between gap-2 sm:gap-4 h-full px-3 sm:px-4 lg:px-8">
+        {mobileSearchOpen ? (
+          <div className="flex items-center gap-2 w-full sm:hidden">
+            <div className="flex items-center gap-2 flex-1 rounded-xl bg-black/[0.05] dark:bg-white/[0.08] px-3 py-2">
+              <Search className="w-4 h-4 text-[#86868B] shrink-0" strokeWidth={1.85} />
+              <input
+                type="text"
+                autoFocus
+                placeholder="Search events..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="bg-transparent text-[14px] text-[#1D1D1F] dark:text-[#F5F5F7] placeholder:text-[#86868B] outline-none w-full"
+              />
             </div>
-          </Link>
-        </div>
+            <button
+              onClick={() => setMobileSearchOpen(false)}
+              className="p-2 rounded-full text-[#6E6E73] dark:text-[#98989D] min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
+              aria-label="Close search"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+        ) : (
+          <>
+            {/* Left: Hamburger + Search */}
+            <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
+              <button
+                onClick={onMenuClick}
+                className="lg:hidden p-2 rounded-full text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-black/[0.05] dark:text-[#98989D] dark:hover:text-[#F5F5F7] dark:hover:bg-white/[0.08] min-h-[44px] min-w-[44px] flex items-center justify-center transition-colors cursor-pointer"
+                aria-label="Open menu"
+              >
+                <Menu className="w-5 h-5" strokeWidth={1.8} />
+              </button>
+
+              {/* Desktop / Tablet Search */}
+              <div className="hidden sm:flex items-center gap-2 w-full max-w-sm rounded-xl bg-black/[0.045] dark:bg-white/[0.07] px-3 py-2 focus-within:bg-white dark:focus-within:bg-[#1C1C1E] focus-within:ring-2 focus-within:ring-[#0071E3]/30 dark:focus-within:ring-[#0A84FF]/40 focus-within:shadow-[0_2px_12px_rgba(0,0,0,0.05)] transition-all">
+                <Search className="w-4 h-4 text-[#86868B] dark:text-[#98989D] shrink-0" strokeWidth={1.85} />
+                <input
+                  type="text"
+                  placeholder="Search events..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="bg-transparent text-[13.5px] text-[#1D1D1F] dark:text-[#F5F5F7] placeholder:text-[#86868B] dark:placeholder:text-[#98989D] outline-none w-full"
+                />
+              </div>
+            </div>
+
+            {/* Right: Actions */}
+            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+              <button
+                onClick={() => setMobileSearchOpen(true)}
+                className="sm:hidden p-2 rounded-full text-[#6E6E73] dark:text-[#98989D] hover:bg-black/[0.05] dark:hover:bg-white/[0.08] min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
+                aria-label="Search events"
+              >
+                <Search className="w-[18px] h-[18px]" strokeWidth={1.85} />
+              </button>
+
+              <button
+                onClick={() => setIsAddEventOpen(true)}
+                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E90FF] text-white text-[13px] font-medium h-9 px-3 sm:px-4 shadow-[0_2px_8px_rgba(0,113,227,0.28)] transition-all active:scale-[0.98] cursor-pointer"
+              >
+                <Plus className="w-4 h-4" strokeWidth={2.2} />
+                <span className="hidden sm:inline">New Event</span>
+              </button>
+
+              <button
+                onClick={toggleTheme}
+                className="p-2 rounded-full text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-black/[0.05] dark:text-[#98989D] dark:hover:text-[#F5F5F7] dark:hover:bg-white/[0.08] transition-all active:scale-[0.95] cursor-pointer"
+                title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                aria-label="Toggle theme"
+              >
+                {isDark ? (
+                  <Sun className="w-[18px] h-[18px]" strokeWidth={1.85} />
+                ) : (
+                  <Moon className="w-[18px] h-[18px]" strokeWidth={1.85} />
+                )}
+              </button>
+
+              <Link
+                to="/profile"
+                className="rounded-full p-0.5 hover:ring-2 hover:ring-[#0071E3]/25 dark:hover:ring-[#0A84FF]/35 transition-all active:scale-[0.96]"
+                title={user?.name || 'Profile'}
+              >
+                <div className="w-8 h-8 rounded-full bg-gradient-to-b from-[#E8E8ED] to-[#D2D2D7] dark:from-[#3A3A3C] dark:to-[#2C2C2E] flex items-center justify-center border border-black/[0.05] dark:border-white/[0.08]">
+                  <span className="text-[11px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
+                    {initials}
+                  </span>
+                </div>
+              </Link>
+            </div>
+          </>
+        )}
       </div>
     </header>
   );

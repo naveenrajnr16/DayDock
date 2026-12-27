@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { Mail, Lock, Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -22,7 +23,7 @@ export default function Login() {
     setSubmitting(true);
     try {
       await login({ email: email.trim(), password });
-      toast.success('Signed in successfully');
+      toast.success('Signed in');
       navigate(from, { replace: true });
     } catch (err) {
       setError(err.message);
@@ -32,26 +33,29 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-zinc-50 dark:bg-zinc-950 px-4">
-      <div className="w-full max-w-sm">
-        <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-zinc-900 dark:bg-zinc-100 mb-3">
-            <span className="text-xs font-bold text-white dark:text-zinc-900 tracking-tight">
-              ES
-            </span>
+    <div className="min-h-screen flex items-center justify-center bg-[#F5F5F7] dark:bg-[#000000] px-4">
+      <motion.div
+        initial={{ opacity: 0, y: 12, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ type: 'spring', stiffness: 350, damping: 30 }}
+        className="w-full max-w-[380px]"
+      >
+        <div className="text-center mb-7">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-[14px] bg-[#0071E3] dark:bg-[#0A84FF] shadow-[0_6px_20px_rgba(0,113,227,0.3)] mb-4">
+            <span className="text-[15px] font-bold text-white tracking-tight">ES</span>
           </div>
-          <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+          <h1 className="text-[26px] font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
             Sign in to EventSphere
           </h1>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
-            Manage your events, schedule, and milestones.
+          <p className="text-[14px] text-[#86868B] dark:text-[#98989D] mt-1">
+            Your events, calendar, and milestones.
           </p>
         </div>
 
-        <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6">
+        <div className="rounded-3xl border border-black/[0.06] dark:border-white/[0.08] bg-white/85 dark:bg-[#1C1C1E]/85 backdrop-blur-xl p-7 shadow-[0_8px_32px_rgba(0,0,0,0.06)]">
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
-              <div className="rounded-md border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 px-3 py-2 text-xs text-rose-700 dark:text-rose-300">
+              <div className="rounded-2xl bg-[#FF3B30]/10 dark:bg-[#FF453A]/15 px-3.5 py-2.5 text-[12.5px] font-medium text-[#D70015] dark:text-[#FF6961]">
                 {error}
               </div>
             )}
@@ -59,12 +63,12 @@ export default function Login() {
             <div>
               <label
                 htmlFor="email"
-                className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5"
+                className="block text-[12px] font-medium text-[#6E6E73] dark:text-[#98989D] mb-1.5"
               >
                 Email
               </label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#86868B]" />
                 <input
                   id="email"
                   type="email"
@@ -73,7 +77,7 @@ export default function Login() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full pl-9 pr-3 py-2 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 transition"
+                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] border border-transparent text-[14px] text-[#1D1D1F] dark:text-[#F5F5F7] placeholder:text-[#86868B] focus:border-[#0071E3] dark:focus:border-[#0A84FF] focus:bg-white dark:focus:bg-[#2C2C2E] focus:outline-none focus:ring-4 focus:ring-[#0071E3]/15 dark:focus:ring-[#0A84FF]/20 transition-all"
                 />
               </div>
             </div>
@@ -81,12 +85,12 @@ export default function Login() {
             <div>
               <label
                 htmlFor="password"
-                className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5"
+                className="block text-[12px] font-medium text-[#6E6E73] dark:text-[#98989D] mb-1.5"
               >
                 Password
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#86868B]" />
                 <input
                   id="password"
                   type="password"
@@ -95,7 +99,7 @@ export default function Login() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-9 pr-3 py-2 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 transition"
+                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] border border-transparent text-[14px] text-[#1D1D1F] dark:text-[#F5F5F7] placeholder:text-[#86868B] focus:border-[#0071E3] dark:focus:border-[#0A84FF] focus:bg-white dark:focus:bg-[#2C2C2E] focus:outline-none focus:ring-4 focus:ring-[#0071E3]/15 dark:focus:ring-[#0A84FF]/20 transition-all"
                 />
               </div>
             </div>
@@ -103,7 +107,7 @@ export default function Login() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full inline-flex items-center justify-center gap-2 py-2 rounded-md bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-medium transition-colors cursor-pointer"
+              className="w-full mt-2 inline-flex items-center justify-center gap-2 py-2.5 rounded-full bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E90FF] text-white text-[14px] font-medium shadow-[0_2px_10px_rgba(0,113,227,0.3)] disabled:opacity-50 transition-all active:scale-[0.98] cursor-pointer"
             >
               {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
               {submitting ? 'Signing in...' : 'Sign In'}
@@ -111,16 +115,16 @@ export default function Login() {
           </form>
         </div>
 
-        <p className="text-center text-xs text-zinc-500 dark:text-zinc-400 mt-4">
+        <p className="text-center text-[13px] text-[#86868B] dark:text-[#98989D] mt-5">
           Don&apos;t have an account?{' '}
           <Link
             to="/register"
-            className="text-indigo-600 dark:text-indigo-400 font-medium hover:underline"
+            className="text-[#0071E3] dark:text-[#0A84FF] font-medium hover:underline"
           >
             Create one
           </Link>
         </p>
-      </div>
+      </motion.div>
     </div>
   );
 }

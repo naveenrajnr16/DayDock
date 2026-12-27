@@ -5,6 +5,7 @@ import com.lifeflow.dto.LoginRequest;
 import com.lifeflow.dto.RegisterRequest;
 import com.lifeflow.entity.User;
 import com.lifeflow.exception.DuplicateEmailException;
+import com.lifeflow.exception.ResourceNotFoundException;
 import com.lifeflow.repository.UserRepository;
 import com.lifeflow.security.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -67,15 +68,15 @@ public class AuthService {
      * 2. Generate and return JWT token
      */
     public AuthResponse login(LoginRequest request) {
-        // Authenticate using Spring Security's AuthenticationManager
-        // This will throw BadCredentialsException if credentials are wrong
+        // Check if email exists first so we can return a helpful message
+        User user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new ResourceNotFoundException("Email not matched. Please create an account."));
+
+        // Authenticate credentials using Spring Security's AuthenticationManager
+        // Throws BadCredentialsException if the password is incorrect
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword())
         );
-
-        // If authentication is successful, find the user and generate token
-        User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new RuntimeException("User not found"));
 
         String token = jwtUtil.generateToken(user.getEmail());
 

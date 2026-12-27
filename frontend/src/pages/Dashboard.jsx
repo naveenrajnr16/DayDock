@@ -94,7 +94,7 @@ export default function Dashboard() {
         name: formatEnumLabel(name),
         raw: name,
         value,
-        color: CATEGORY_CHART_COLORS[name] || '#71717a',
+        color: CATEGORY_CHART_COLORS[name] || '#86868B',
       }))
       .sort((a, b) => b.value - a.value);
   }, [events]);
@@ -108,26 +108,33 @@ export default function Dashboard() {
   const firstName = user?.name?.split(' ')[0] || 'there';
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
-            {getGreeting()}, {firstName}
-          </h1>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-0.5 tabular-nums">
+    <div className="w-full space-y-6">
+      {/* Editorial Apple Hero Greeting */}
+      <header className="flex flex-col gap-2">
+        <div className="inline-flex w-fit items-center gap-2 rounded-full border border-black/[0.06] dark:border-white/[0.1] bg-white/70 dark:bg-white/[0.05] backdrop-blur-xl px-3 py-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#0071E3] dark:bg-[#0A84FF]" />
+          <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#6E6E73] dark:text-[#98989D] tabular-nums">
             {formattedToday}
-          </p>
+          </span>
         </div>
-      </div>
 
-      {/* 4 Metric Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <h1 className="text-[28px] sm:text-[34px] lg:text-[40px] leading-[1.1] tracking-tight">
+          <span className="font-normal text-[#6E6E73] dark:text-[#98989D]">
+            {getGreeting()},{' '}
+          </span>
+          <span className="font-semibold bg-gradient-to-b from-[#1D1D1F] to-[#48484A] dark:from-[#FFFFFF] dark:to-[#A1A1A6] bg-clip-text text-transparent">
+            {firstName}
+          </span>
+        </h1>
+      </header>
+
+      {/* 4 iOS/macOS-style Metric Widgets aligned to full grid width */}
+      <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
         {statsLoading ? (
           Array.from({ length: 4 }).map((_, i) => (
             <div
               key={i}
-              className="h-[88px] rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 animate-pulse"
+              className="h-[106px] rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] animate-pulse"
             />
           ))
         ) : (
@@ -136,57 +143,61 @@ export default function Dashboard() {
               title="Total Events"
               value={metrics.totalEvents}
               icon={CalendarDays}
+              tintClass="bg-[#0071E3]/10 text-[#0071E3] dark:bg-[#0A84FF]/15 dark:text-[#409CFF]"
             />
             <MetricCard
               title="Upcoming"
               value={metrics.upcomingEvents}
               icon={Clock}
+              tintClass="bg-[#FF9500]/12 text-[#C96B00] dark:bg-[#FF9F0A]/15 dark:text-[#FF9F0A]"
             />
             <MetricCard
               title="Completed"
               value={metrics.completedEvents}
               icon={CheckCircle2}
+              tintClass="bg-[#34C759]/12 text-[#248A3D] dark:bg-[#30D158]/15 dark:text-[#30D158]"
             />
             <MetricCard
               title="Milestones"
               value={metrics.totalMilestones}
               icon={Target}
+              tintClass="bg-[#AF52DE]/12 text-[#8944AB] dark:bg-[#BF5AF2]/15 dark:text-[#DA8FFF]"
             />
           </>
         )}
       </div>
 
-      {/* Main Content Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left: Countdown + Upcoming Events */}
+      {/* Main Content Grid (same gap-5 & full width as metric row above) */}
+      <div className="w-full grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+        {/* Left: Countdown + Upcoming Events + Distribution */}
         <div className="lg:col-span-2 space-y-6">
           <CountdownSlider events={events} onEventClick={setSelectedEvent} />
 
           <section>
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+            <div className="flex items-center justify-between mb-3.5 px-0.5">
+              <h2 className="text-[16px] font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
                 Upcoming Events
               </h2>
               <Link
                 to="/events"
-                className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
+                className="inline-flex items-center gap-1 text-[13px] font-medium text-[#0071E3] dark:text-[#0A84FF] hover:opacity-80 transition-opacity"
               >
-                View all
-                <ArrowRight className="w-3 h-3" />
+                View All
+                <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
 
             {eventsLoading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {Array.from({ length: 2 }).map((_, i) => (
                   <div
                     key={i}
-                    className="h-36 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 animate-pulse"
+                    className="h-36 rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] animate-pulse"
                   />
                 ))}
               </div>
             ) : upcomingEvents.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {upcomingEvents.map((event) => (
                   <EventCard
                     key={event.id}
@@ -196,18 +207,17 @@ export default function Dashboard() {
                 ))}
               </div>
             ) : (
-              <div className="rounded-lg border border-dashed border-zinc-300 dark:border-zinc-800 py-10 text-center">
-                <p className="text-sm text-zinc-500 dark:text-zinc-400">
+              <div className="rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] py-12 text-center shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
+                <p className="text-[14px] text-[#86868B] dark:text-[#98989D]">
                   No upcoming events
                 </p>
               </div>
             )}
           </section>
 
-          {/* Minimal Event Distribution Donut Chart */}
           {categoryData.length > 0 && (
-            <section className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
-              <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 mb-4">
+            <section className="rounded-3xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] p-6 shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
+              <h2 className="text-[15px] font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7] mb-4">
                 Event Distribution
               </h2>
               <div className="flex flex-col sm:flex-row items-center gap-6">
@@ -220,7 +230,7 @@ export default function Dashboard() {
                         nameKey="name"
                         innerRadius={48}
                         outerRadius={70}
-                        paddingAngle={3}
+                        paddingAngle={4}
                         stroke="none"
                       >
                         {categoryData.map((entry) => (
@@ -229,10 +239,10 @@ export default function Dashboard() {
                       </Pie>
                       <Tooltip
                         contentStyle={{
-                          borderRadius: '8px',
-                          border: '1px solid #27272a',
-                          backgroundColor: '#18181b',
-                          color: '#f4f4f5',
+                          borderRadius: '14px',
+                          border: '1px solid rgba(255,255,255,0.1)',
+                          backgroundColor: '#1C1C1E',
+                          color: '#F5F5F7',
                           fontSize: '12px',
                         }}
                       />
@@ -240,20 +250,20 @@ export default function Dashboard() {
                   </ResponsiveContainer>
                 </div>
 
-                <div className="grid grid-cols-2 gap-x-8 gap-y-2 w-full">
+                <div className="grid grid-cols-2 gap-x-8 gap-y-2.5 w-full">
                   {categoryData.map((item) => (
                     <div
                       key={item.raw}
-                      className="flex items-center justify-between text-xs"
+                      className="flex items-center justify-between text-[13px]"
                     >
-                      <span className="inline-flex items-center gap-2 text-zinc-600 dark:text-zinc-400">
+                      <span className="inline-flex items-center gap-2 text-[#6E6E73] dark:text-[#98989D]">
                         <span
-                          className="w-2 h-2 rounded-full shrink-0"
+                          className="w-2.5 h-2.5 rounded-full shrink-0"
                           style={{ backgroundColor: item.color }}
                         />
                         {item.name}
                       </span>
-                      <span className="font-medium text-zinc-900 dark:text-zinc-100 tabular-nums">
+                      <span className="font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] tabular-nums">
                         {item.value}
                       </span>
                     </div>
@@ -266,38 +276,38 @@ export default function Dashboard() {
 
         {/* Right: Today's Events + Mini Calendar */}
         <div className="space-y-6">
-          <section className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+          <section className="rounded-3xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] p-5 shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
+            <div className="flex items-center justify-between mb-3.5">
+              <h2 className="text-[15px] font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
                 Today&apos;s Events
               </h2>
-              <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 tabular-nums">
+              <span className="inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[11px] font-semibold text-[#6E6E73] dark:text-[#98989D] tabular-nums">
                 {todaysEvents.length}
               </span>
             </div>
 
             {eventsLoading ? (
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 {Array.from({ length: 2 }).map((_, i) => (
                   <div
                     key={i}
-                    className="h-14 rounded-md bg-zinc-100 dark:bg-zinc-800/60 animate-pulse"
+                    className="h-14 rounded-2xl bg-black/[0.04] dark:bg-white/[0.05] animate-pulse"
                   />
                 ))}
               </div>
             ) : todaysEvents.length > 0 ? (
-              <div className="divide-y divide-zinc-100 dark:divide-zinc-800/80">
+              <div className="space-y-2">
                 {todaysEvents.map((event) => (
                   <button
                     key={event.id}
                     type="button"
                     onClick={() => setSelectedEvent(event)}
-                    className="w-full text-left py-2.5 first:pt-0 last:pb-0 group cursor-pointer"
+                    className="w-full text-left p-3 rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E]/70 hover:bg-[#EBEBF0] dark:hover:bg-[#2C2C2E] transition-all active:scale-[0.98] group cursor-pointer"
                   >
-                    <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors truncate">
+                    <p className="text-[13.5px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] group-hover:text-[#0071E3] dark:group-hover:text-[#0A84FF] transition-colors truncate">
                       {event.title}
                     </p>
-                    <div className="flex items-center gap-3 mt-1 text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
+                    <div className="flex items-center gap-3 mt-1 text-[12px] text-[#86868B] dark:text-[#98989D] tabular-nums">
                       <span>{formatTime(event.startDateTime)}</span>
                       {event.location && (
                         <span className="inline-flex items-center gap-1 truncate">
@@ -310,13 +320,13 @@ export default function Dashboard() {
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 py-6 text-center">
-                No events scheduled for today.
+              <p className="text-[13px] text-[#86868B] dark:text-[#98989D] py-8 text-center">
+                No events scheduled today.
               </p>
             )}
           </section>
 
-          <section className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5">
+          <section className="rounded-3xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] p-5 shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
             <MiniCalendar events={events} onEventClick={setSelectedEvent} />
           </section>
         </div>

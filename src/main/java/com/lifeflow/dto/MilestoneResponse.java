@@ -1,6 +1,7 @@
 package com.lifeflow.dto;
 
 import com.lifeflow.enums.Category;
+import com.lifeflow.enums.Status;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -16,21 +17,12 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 public class MilestoneResponse {
 
-    // Unique milestone identifier
     private Long id;
-
-    // Milestone title
     private String title;
-
-    // Milestone description
     private String description;
-
-    // Milestone start date
     private LocalDate startDate;
-
-    // Milestone category
     private Category category;
-
-    // Timestamp when the milestone was created
+    private Integer progress;
+    private Status status;
     private LocalDateTime createdAt;
 }

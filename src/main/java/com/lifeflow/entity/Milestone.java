@@ -1,6 +1,7 @@
 package com.lifeflow.entity;
 
 import com.lifeflow.enums.Category;
+import com.lifeflow.enums.Status;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -9,7 +10,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * Milestone entity - represents a milestone or achievement tracked by a user.
+ * Milestone entity - represents a milestone or goal tracked by a user.
  */
 @Entity
 @Table(name = "milestones")
@@ -35,10 +36,16 @@ public class Milestone {
     @Column(nullable = false)
     private Category category;
 
+    @Column(nullable = false, columnDefinition = "INT DEFAULT 0")
+    private Integer progress = 0;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, columnDefinition = "VARCHAR(20) DEFAULT 'UPCOMING'")
+    private Status status = Status.UPCOMING;
+
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
-    // Many milestones belong to one user
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
@@ -46,5 +53,11 @@ public class Milestone {
     @PrePersist
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
+        if (this.progress == null) {
+            this.progress = 0;
+        }
+        if (this.status == null) {
+            this.status = this.progress == 100 ? Status.COMPLETED : Status.UPCOMING;
+        }
     }
 }

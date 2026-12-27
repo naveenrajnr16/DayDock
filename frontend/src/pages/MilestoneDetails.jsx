@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, CalendarDays, Edit2, Trash2, Target } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Edit2, Trash2, Target, CheckCircle2 } from 'lucide-react';
 import { useMilestones } from '../context/MilestoneContext';
 import { useToast } from '../context/ToastContext';
+import DatePicker from '../components/events/DatePicker';
+import ProgressSlider from '../components/milestones/ProgressSlider';
 import {
   CATEGORIES,
   formatDate,
   formatEnumLabel,
   getCategoryColor,
-  getMilestoneElapsedInfo,
 } from '../utils/formatters';
 
 export default function MilestoneDetails() {
@@ -25,6 +26,7 @@ export default function MilestoneDetails() {
     description: '',
     startDate: '',
     category: 'WORK',
+    progress: 0,
   });
 
   useEffect(() => {
@@ -34,6 +36,7 @@ export default function MilestoneDetails() {
         description: milestone.description || '',
         startDate: milestone.startDate || '',
         category: milestone.category || 'WORK',
+        progress: Number(milestone.progress) || 0,
       });
     }
   }, [milestone]);
@@ -41,22 +44,22 @@ export default function MilestoneDetails() {
   if (loading && !milestone) {
     return (
       <div className="max-w-2xl mx-auto space-y-4">
-        <div className="h-8 w-40 rounded-md bg-zinc-200 dark:bg-zinc-800 animate-pulse" />
-        <div className="h-60 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 animate-pulse" />
+        <div className="h-6 w-36 rounded-full bg-black/[0.06] dark:bg-white/[0.08] animate-pulse" />
+        <div className="h-64 rounded-3xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] animate-pulse" />
       </div>
     );
   }
 
   if (!milestone) {
     return (
-      <div className="max-w-2xl mx-auto rounded-lg border border-dashed border-zinc-300 dark:border-zinc-800 py-16 text-center">
-        <Target className="w-8 h-8 mx-auto mb-2.5 text-zinc-400" />
-        <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+      <div className="max-w-2xl mx-auto rounded-3xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] py-16 text-center shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
+        <Target className="w-8 h-8 mx-auto mb-2.5 text-[#86868B]" />
+        <p className="text-[15px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
           Milestone not found
         </p>
         <button
           onClick={() => navigate('/milestones')}
-          className="mt-3 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+          className="mt-3 text-[13px] font-medium text-[#0071E3] dark:text-[#0A84FF] hover:opacity-80 cursor-pointer"
         >
           Back to Milestones
         </button>
@@ -64,7 +67,8 @@ export default function MilestoneDetails() {
     );
   }
 
-  const info = getMilestoneElapsedInfo(milestone.startDate);
+  const progress = Math.max(0, Math.min(100, Number(milestone.progress) || 0));
+  const isCompleted = progress === 100 || milestone.status === 'COMPLETED';
 
   const handleSave = async (e) => {
     e.preventDefault();
@@ -76,6 +80,7 @@ export default function MilestoneDetails() {
         description: formData.description.trim() || null,
         startDate: formData.startDate,
         category: formData.category,
+        progress: Number(formData.progress) || 0,
       });
       setIsEditing(false);
     } catch (err) {
@@ -98,28 +103,28 @@ export default function MilestoneDetails() {
   };
 
   const inputClass =
-    'w-full px-3 py-2 text-sm rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 transition';
+    'w-full min-h-[44px] px-3.5 py-2.5 text-[14px] rounded-xl bg-black/[0.04] dark:bg-white/[0.06] text-[#1D1D1F] dark:text-[#F5F5F7] border border-transparent focus:border-[#0071E3] dark:focus:border-[#0A84FF] focus:bg-white dark:focus:bg-[#2C2C2E] focus:outline-none focus:ring-4 focus:ring-[#0071E3]/15 dark:focus:ring-[#0A84FF]/20 transition-all';
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
+    <div className="max-w-2xl mx-auto space-y-5">
       <button
         onClick={() => navigate('/milestones')}
-        className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 transition-colors cursor-pointer"
+        className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#0071E3] dark:text-[#0A84FF] hover:opacity-80 transition-opacity cursor-pointer"
       >
-        <ArrowLeft className="w-3.5 h-3.5" />
-        Back to Milestones
+        <ArrowLeft className="w-4 h-4" />
+        Milestones
       </button>
 
-      <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6">
+      <div className="rounded-3xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] p-6 sm:p-7 shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
         {isEditing ? (
           <form onSubmit={handleSave} className="space-y-4">
-            <h1 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+            <h1 className="text-[19px] font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
               Edit Milestone
             </h1>
 
             <div>
-              <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
-                Title *
+              <label className="block text-[12px] font-medium text-[#6E6E73] dark:text-[#98989D] mb-1.5">
+                Title
               </label>
               <input
                 type="text"
@@ -131,8 +136,8 @@ export default function MilestoneDetails() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
-                Description
+              <label className="block text-[12px] font-medium text-[#6E6E73] dark:text-[#98989D] mb-1.5">
+                Notes
               </label>
               <textarea
                 rows={4}
@@ -144,23 +149,20 @@ export default function MilestoneDetails() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
-                  Start Date *
+                <label className="block text-[12px] font-medium text-[#6E6E73] dark:text-[#98989D] mb-1.5">
+                  Start Date
                 </label>
-                <input
-                  type="date"
-                  required
+                <DatePicker
                   value={formData.startDate}
-                  onChange={(e) =>
-                    setFormData((prev) => ({ ...prev, startDate: e.target.value }))
+                  onChange={(startDate) =>
+                    setFormData((prev) => ({ ...prev, startDate }))
                   }
-                  className={`${inputClass} tabular-nums`}
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+                <label className="block text-[12px] font-medium text-[#6E6E73] dark:text-[#98989D] mb-1.5">
                   Category
                 </label>
                 <select
@@ -171,7 +173,7 @@ export default function MilestoneDetails() {
                   className={inputClass}
                 >
                   {CATEGORIES.map((cat) => (
-                    <option key={cat} value={cat}>
+                    <option key={cat} value={cat} className="dark:bg-[#1C1C1E]">
                       {formatEnumLabel(cat)}
                     </option>
                   ))}
@@ -179,18 +181,26 @@ export default function MilestoneDetails() {
               </div>
             </div>
 
-            <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800 flex justify-end gap-2">
+            <div className="rounded-2xl bg-black/[0.03] dark:bg-white/[0.05] p-4">
+              <ProgressSlider
+                label="Progress"
+                value={formData.progress}
+                onChange={(progress) => setFormData((prev) => ({ ...prev, progress }))}
+              />
+            </div>
+
+            <div className="pt-4 border-t border-black/[0.05] dark:border-white/[0.07] flex justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => setIsEditing(false)}
-                className="px-3.5 py-2 rounded-md text-sm font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                className="min-h-[44px] px-4 py-2 rounded-full text-[13.5px] font-medium text-[#6E6E73] dark:text-[#98989D] hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-all active:scale-[0.98] cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-4 py-2 rounded-md text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 transition-colors cursor-pointer"
+                className="min-h-[44px] px-5 py-2 rounded-full text-[13.5px] font-medium text-white bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E90FF] shadow-[0_2px_8px_rgba(0,113,227,0.28)] disabled:opacity-50 transition-all active:scale-[0.98] cursor-pointer"
               >
                 {submitting ? 'Saving...' : 'Save Changes'}
               </button>
@@ -200,26 +210,31 @@ export default function MilestoneDetails() {
           <div className="space-y-6">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <div className="flex items-center gap-2 mb-2.5">
-                  <span
-                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${getCategoryColor(milestone.category)}`}
-                  >
+                <div className="flex items-center gap-2 mb-3">
+                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${getCategoryColor(milestone.category)}`}>
                     {formatEnumLabel(milestone.category)}
                   </span>
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
-                    {info.status}
-                  </span>
+                  {isCompleted ? (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#34C759]/12 text-[#248A3D] dark:bg-[#30D158]/15 dark:text-[#30D158]">
+                      <CheckCircle2 className="w-3 h-3" />
+                      Completed
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-black/[0.05] text-[#6E6E73] dark:bg-white/[0.08] dark:text-[#98989D]">
+                      In Progress
+                    </span>
+                  )}
                 </div>
 
-                <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+                <h1 className="text-[24px] font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
                   {milestone.title}
                 </h1>
               </div>
 
-              <div className="flex items-center gap-1 shrink-0">
+              <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   onClick={() => setIsEditing(true)}
-                  className="p-2 rounded-md text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 dark:hover:text-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                  className="p-2 rounded-full bg-black/[0.04] dark:bg-white/[0.08] text-[#6E6E73] hover:text-[#0071E3] dark:text-[#98989D] dark:hover:text-[#0A84FF] transition-all active:scale-[0.95] cursor-pointer"
                   title="Edit milestone"
                 >
                   <Edit2 className="w-4 h-4" />
@@ -227,7 +242,7 @@ export default function MilestoneDetails() {
                 <button
                   onClick={handleDelete}
                   disabled={submitting}
-                  className="p-2 rounded-md text-zinc-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:text-rose-400 dark:hover:bg-rose-500/10 disabled:opacity-50 transition-colors cursor-pointer"
+                  className="p-2 rounded-full bg-black/[0.04] dark:bg-white/[0.08] text-[#6E6E73] hover:text-[#FF3B30] hover:bg-[#FF3B30]/10 dark:text-[#98989D] dark:hover:text-[#FF453A] dark:hover:bg-[#FF453A]/15 disabled:opacity-50 transition-all active:scale-[0.95] cursor-pointer"
                   title="Delete milestone"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -236,31 +251,39 @@ export default function MilestoneDetails() {
             </div>
 
             {milestone.description && (
-              <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+              <p className="text-[14.5px] text-[#6E6E73] dark:text-[#98989D] leading-relaxed">
                 {milestone.description}
               </p>
             )}
 
-            <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-4 space-y-3">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-zinc-700 dark:text-zinc-300">
-                  Progress ({info.label})
+            <div className="rounded-2xl bg-[#F5F5F7] dark:bg-[#2C2C2E]/70 p-4 space-y-2.5">
+              <div className="flex items-center justify-between text-[13px]">
+                <span className="font-medium text-[#6E6E73] dark:text-[#98989D]">
+                  Progress
                 </span>
-                <span className="font-semibold text-zinc-900 dark:text-zinc-100 tabular-nums">
-                  {info.percent}%
+                <span
+                  className={`font-semibold tabular-nums ${
+                    isCompleted
+                      ? 'text-[#248A3D] dark:text-[#30D158]'
+                      : 'text-[#1D1D1F] dark:text-[#F5F5F7]'
+                  }`}
+                >
+                  {progress}%
                 </span>
               </div>
-              <div className="h-2 w-full rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+              <div className="h-2 w-full rounded-full bg-black/[0.06] dark:bg-white/[0.1] overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-indigo-600 dark:bg-indigo-500 transition-all duration-300"
-                  style={{ width: `${info.percent}%` }}
+                  className={`h-full rounded-full transition-all duration-300 ${
+                    isCompleted ? 'bg-[#34C759]' : 'bg-[#0071E3] dark:bg-[#0A84FF]'
+                  }`}
+                  style={{ width: `${progress}%` }}
                 />
               </div>
             </div>
 
-            <div className="pt-4 border-t border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+            <div className="pt-4 border-t border-black/[0.05] dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-[#86868B] dark:text-[#98989D]">
               <span className="inline-flex items-center gap-1.5 tabular-nums">
-                <CalendarDays className="w-3.5 h-3.5 text-zinc-400" />
+                <CalendarDays className="w-4 h-4" />
                 Start Date: {formatDate(milestone.startDate)}
               </span>
               {milestone.createdAt && (

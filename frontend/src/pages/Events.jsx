@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import { Plus, CalendarDays, MapPin, Clock } from 'lucide-react';
 import { useEvents } from '../context/EventContext';
 import EventDetailsModal from '../components/events/EventDetailsModal';
@@ -38,43 +39,52 @@ export default function Events() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+          <h1 className="text-[28px] lg:text-[32px] font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
             Events
           </h1>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-0.5 tabular-nums">
+          <p className="text-[14px] text-[#86868B] dark:text-[#98989D] mt-0.5 tabular-nums">
             {filteredEvents.length} {filteredEvents.length === 1 ? 'event' : 'events'}
           </p>
         </div>
 
         <button
           onClick={() => setIsAddEventOpen(true)}
-          className="inline-flex items-center justify-center gap-1.5 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-3.5 py-2 transition-colors cursor-pointer"
+          className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E90FF] text-white text-[13.5px] font-medium px-4 py-2 shadow-[0_2px_8px_rgba(0,113,227,0.28)] transition-all active:scale-[0.98] cursor-pointer"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-4 h-4" strokeWidth={2.2} />
           New Event
         </button>
       </div>
 
-      {/* Filter Tabs */}
-      <div className="inline-flex items-center gap-1 p-1 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-100/70 dark:bg-zinc-900">
+      {/* iOS-style Segmented Control */}
+      <div className="max-w-full overflow-x-auto">
+        <div className="inline-flex items-center p-1 rounded-full bg-black/[0.06] dark:bg-white/[0.08] border border-black/[0.03] dark:border-white/[0.05] whitespace-nowrap">
         {FILTERS.map((filter) => {
           const isActive = activeFilter === filter;
           return (
             <button
               key={filter}
               onClick={() => setActiveFilter(filter)}
-              className={`px-3 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+              className={`relative px-4 py-1.5 rounded-full text-[13px] font-medium transition-colors cursor-pointer ${
                 isActive
-                  ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-xs'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                  ? 'text-[#1D1D1F] dark:text-[#F5F5F7]'
+                  : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7]'
               }`}
             >
-              {filter}
+              {isActive && (
+                <motion.span
+                  layoutId="event-filter-pill"
+                  transition={{ type: 'spring', stiffness: 350, damping: 30 }}
+                  className="absolute inset-0 rounded-full bg-white dark:bg-[#2C2C2E] shadow-[0_1px_4px_rgba(0,0,0,0.08)]"
+                />
+              )}
+              <span className="relative z-10">{filter}</span>
             </button>
           );
         })}
+        </div>
       </div>
 
       {/* Content */}
@@ -83,17 +93,19 @@ export default function Events() {
           {Array.from({ length: 6 }).map((_, i) => (
             <div
               key={i}
-              className="h-44 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 animate-pulse"
+              className="h-44 rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] animate-pulse"
             />
           ))}
         </div>
       ) : filteredEvents.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-zinc-300 dark:border-zinc-800 py-16 text-center">
-          <CalendarDays className="w-8 h-8 mx-auto mb-2.5 text-zinc-400" />
-          <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+        <div className="rounded-3xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] py-16 text-center shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
+          <div className="w-12 h-12 rounded-2xl bg-black/[0.04] dark:bg-white/[0.06] flex items-center justify-center mx-auto mb-3">
+            <CalendarDays className="w-6 h-6 text-[#86868B] dark:text-[#98989D]" />
+          </div>
+          <p className="text-[15px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
             No events found
           </p>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+          <p className="text-[13px] text-[#86868B] dark:text-[#98989D] mt-1">
             {searchQuery
               ? 'Try adjusting your search or filter.'
               : 'Create your first event to get started.'}
@@ -105,56 +117,50 @@ export default function Events() {
             <div
               key={event.id}
               onClick={() => setSelectedEvent(event)}
-              className="group rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors cursor-pointer flex flex-col h-full"
+              className="group rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] p-5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_6px_24px_rgba(0,0,0,0.07)] transition-all duration-200 active:scale-[0.98] cursor-pointer flex flex-col h-full"
             >
               <div className="flex flex-wrap gap-1.5 mb-3">
-                <span
-                  className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${getCategoryColor(event.category)}`}
-                >
+                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${getCategoryColor(event.category)}`}>
                   {formatEnumLabel(event.category)}
                 </span>
-                <span
-                  className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${getPriorityColor(event.priority)}`}
-                >
+                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${getPriorityColor(event.priority)}`}>
                   {formatEnumLabel(event.priority)}
                 </span>
-                <span
-                  className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border ${getStatusColor(event.status)}`}
-                >
+                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${getStatusColor(event.status)}`}>
                   {formatEnumLabel(event.status)}
                 </span>
               </div>
 
-              <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-1">
+              <h3 className="text-[15.5px] font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7] group-hover:text-[#0071E3] dark:group-hover:text-[#0A84FF] transition-colors line-clamp-1">
                 {event.title}
               </h3>
 
               {event.description && (
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 line-clamp-2 leading-relaxed">
+                <p className="text-[13px] text-[#86868B] dark:text-[#98989D] mt-1 line-clamp-2 leading-relaxed">
                   {event.description}
                 </p>
               )}
 
-              <div className="space-y-1.5 mt-3 text-xs text-zinc-500 dark:text-zinc-400">
+              <div className="space-y-1.5 mt-3.5 text-[12.5px] text-[#6E6E73] dark:text-[#98989D]">
                 <div className="flex items-center gap-1.5 tabular-nums">
-                  <Clock className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                  <Clock className="w-3.5 h-3.5 shrink-0" />
                   <span>
                     {formatDate(event.startDateTime)} · {formatTime(event.startDateTime)}
                   </span>
                 </div>
                 {event.location && (
                   <div className="flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                    <MapPin className="w-3.5 h-3.5 shrink-0" />
                     <span className="truncate">{event.location}</span>
                   </div>
                 )}
               </div>
 
-              <div className="mt-auto pt-3 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400">
-                <span className="tabular-nums">
+              <div className="mt-auto pt-3.5 border-t border-black/[0.05] dark:border-white/[0.06] flex items-center justify-between text-[12px]">
+                <span className="font-semibold text-[#0071E3] dark:text-[#409CFF] tabular-nums">
                   {formatRelativeDays(event.startDateTime)}
                 </span>
-                <span className="text-zinc-400 group-hover:text-zinc-600 dark:group-hover:text-zinc-300 transition-colors">
+                <span className="text-[#86868B] dark:text-[#98989D] group-hover:text-[#1D1D1F] dark:group-hover:text-[#F5F5F7] transition-colors">
                   Details →
                 </span>
               </div>

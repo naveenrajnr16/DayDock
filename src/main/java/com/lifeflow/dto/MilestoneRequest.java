@@ -1,6 +1,8 @@
 package com.lifeflow.dto;
 
 import com.lifeflow.enums.Category;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -13,18 +15,18 @@ import java.time.LocalDate;
 @Data
 public class MilestoneRequest {
 
-    // Milestone title - must not be blank
     @NotBlank
     private String title;
 
-    // Optional milestone description
     private String description;
 
-    // Milestone start date - required
     @NotNull
     private LocalDate startDate;
 
-    // Milestone category (WORK, STUDY, PERSONAL, HEALTH, FINANCE, TRAVEL) - required
     @NotNull
     private Category category;
+
+    @Min(value = 0, message = "Progress must be at least 0")
+    @Max(value = 100, message = "Progress must be at most 100")
+    private Integer progress = 0;
 }
