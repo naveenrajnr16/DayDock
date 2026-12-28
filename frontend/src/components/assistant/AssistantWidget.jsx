@@ -73,7 +73,7 @@ export default function AssistantWidget() {
   };
 
   return (
-    <div className="fixed right-4 bottom-[76px] lg:right-6 lg:bottom-6 z-50 flex flex-col items-end">
+    <div className="fixed right-4 bottom-20 lg:right-6 lg:bottom-6 z-50 flex flex-col items-end">
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -251,9 +251,9 @@ export default function AssistantWidget() {
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
         aria-label={isOpen ? 'Close Schedule Assistant' : 'Open Schedule Assistant'}
-        className="w-12 h-12 rounded-full border border-black/[0.08] dark:border-white/[0.14] bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-2xl text-[#0071E3] dark:text-[#409CFF] shadow-[0_8px_24px_rgba(0,0,0,0.14),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.16)] flex items-center justify-center hover:scale-[1.04] active:scale-[0.94] transition-all cursor-pointer"
+        className="w-11 h-11 lg:w-12 lg:h-12 rounded-full border border-black/[0.08] dark:border-white/[0.14] bg-white/80 dark:bg-[#1C1C1E]/80 backdrop-blur-2xl text-[#0071E3] dark:text-[#409CFF] shadow-[0_8px_24px_rgba(0,0,0,0.14),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.16)] flex items-center justify-center hover:scale-[1.04] active:scale-[0.94] transition-all cursor-pointer"
       >
-        {isOpen ? <X className="w-5 h-5" /> : <Sparkles className="w-5 h-5" />}
+        {isOpen ? <X className="w-4 h-4 lg:w-5 lg:h-5" /> : <Sparkles className="w-4 h-4 lg:w-5 lg:h-5" />}
       </button>
     </div>
   );

@@ -61,38 +61,38 @@ export default function CountdownSlider({ events, onEventClick }) {
 
   return (
     <div className="rounded-3xl border border-black/[0.06] dark:border-white/[0.08] bg-white/70 dark:bg-white/[0.04] backdrop-blur-2xl p-6 shadow-[0_2px_16px_rgba(0,0,0,0.04),inset_0_1px_0_rgba(255,255,255,0.7)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
-      <div className="flex items-center justify-between gap-3 mb-5">
-        <div className="flex items-center gap-2.5">
-          <span className="inline-flex h-2 w-2 rounded-full bg-[#0071E3] dark:bg-[#0A84FF]" />
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#86868B] dark:text-[#98989D]">
+      <div className="flex items-center justify-between gap-2 mb-4 sm:mb-5">
+        <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+          <span className="inline-flex h-2 w-2 rounded-full bg-[#0071E3] dark:bg-[#0A84FF] shrink-0" />
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#86868B] dark:text-[#98989D] whitespace-nowrap shrink-0">
             Next Up
           </span>
-          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${getCategoryColor(currentEvent.category)}`}>
+          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap ${getCategoryColor(currentEvent.category)}`}>
             {formatEnumLabel(currentEvent.category)}
           </span>
           {currentEvent.isPrivate && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-black/[0.06] text-[#1D1D1F] dark:bg-white/[0.1] dark:text-[#F5F5F7]">
-              <Lock className="w-3 h-3" />
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-black/[0.06] text-[#1D1D1F] dark:bg-white/[0.1] dark:text-[#F5F5F7] whitespace-nowrap">
+              <Lock className="w-3 h-3 shrink-0" />
               Private
             </span>
           )}
         </div>
 
         {upcomingEvents.length > 1 && (
-          <div className="flex items-center gap-1.5">
-            <span className="text-[12px] text-[#86868B] dark:text-[#98989D] mr-1 tabular-nums">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span className="text-[12px] text-[#86868B] dark:text-[#98989D] tabular-nums whitespace-nowrap shrink-0">
               {currentIndex + 1} / {upcomingEvents.length}
             </span>
             <button
               onClick={handlePrev}
-              className="p-1.5 rounded-full bg-black/[0.04] dark:bg-white/[0.08] text-[#6E6E73] hover:text-[#1D1D1F] dark:text-[#98989D] dark:hover:text-[#F5F5F7] transition-all active:scale-[0.95] cursor-pointer"
+              className="p-1.5 rounded-full bg-black/[0.04] dark:bg-white/[0.08] text-[#6E6E73] hover:text-[#1D1D1F] dark:text-[#98989D] dark:hover:text-[#F5F5F7] transition-all active:scale-[0.95] cursor-pointer shrink-0"
               aria-label="Previous upcoming event"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={handleNext}
-              className="p-1.5 rounded-full bg-black/[0.04] dark:bg-white/[0.08] text-[#6E6E73] hover:text-[#1D1D1F] dark:text-[#98989D] dark:hover:text-[#F5F5F7] transition-all active:scale-[0.95] cursor-pointer"
+              className="p-1.5 rounded-full bg-black/[0.04] dark:bg-white/[0.08] text-[#6E6E73] hover:text-[#1D1D1F] dark:text-[#98989D] dark:hover:text-[#F5F5F7] transition-all active:scale-[0.95] cursor-pointer shrink-0"
               aria-label="Next upcoming event"
             >
               <ChevronRight className="w-3.5 h-3.5" />

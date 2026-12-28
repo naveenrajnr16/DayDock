@@ -10,7 +10,6 @@ import { useEvents } from '../../context/EventContext';
 import { pageTransition } from '../../utils/motion';
 
 export default function AppLayout() {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const { isAddEventOpen, setIsAddEventOpen } = useEvents();
   const location = useLocation();
@@ -27,8 +26,6 @@ export default function AppLayout() {
       </div>
 
       <Sidebar
-        isOpen={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
         isCollapsed={isSidebarCollapsed}
         toggleCollapse={() => setIsSidebarCollapsed((prev) => !prev)}
       />
@@ -38,9 +35,9 @@ export default function AppLayout() {
           isSidebarCollapsed ? 'lg:ml-[72px]' : 'lg:ml-60'
         }`}
       >
-        <Navbar onMenuClick={() => setSidebarOpen(true)} />
+        <Navbar />
 
-        <main className="flex-1 px-4 py-5 pb-24 sm:px-6 sm:py-6 md:px-8 lg:px-10 lg:py-9 lg:pb-9">
+        <main className="flex-1 px-4 py-5 pb-24 sm:px-6 sm:py-6 md:px-8 md:pb-8 lg:px-10 lg:py-9">
           <div className="max-w-6xl mx-auto w-full">
             <AnimatePresence mode="wait">
               <motion.div

@@ -70,31 +70,31 @@ export default function Events() {
       </div>
 
       {/* iOS-style Segmented Control */}
-      <div className="max-w-full overflow-x-auto">
-        <div className="inline-flex items-center p-1 rounded-full bg-black/[0.06] dark:bg-white/[0.08] border border-black/[0.03] dark:border-white/[0.05] whitespace-nowrap">
-        {FILTERS.map((filter) => {
-          const isActive = activeFilter === filter;
-          return (
-            <button
-              key={filter}
-              onClick={() => setActiveFilter(filter)}
-              className={`relative px-4 py-1.5 rounded-full text-[13px] font-medium transition-colors cursor-pointer ${
-                isActive
-                  ? 'text-[#1D1D1F] dark:text-[#F5F5F7]'
-                  : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7]'
-              }`}
-            >
-              {isActive && (
-                <motion.span
-                  layoutId="event-filter-pill"
-                  transition={{ type: 'spring', stiffness: 350, damping: 30 }}
-                  className="absolute inset-0 rounded-full bg-white dark:bg-[#2C2C2E] shadow-[0_1px_4px_rgba(0,0,0,0.08)]"
-                />
-              )}
-              <span className="relative z-10">{filter}</span>
-            </button>
-          );
-        })}
+      <div className="w-full sm:w-auto sm:inline-block">
+        <div className="w-full grid grid-cols-4 sm:inline-flex items-center p-1 rounded-full bg-black/[0.06] dark:bg-white/[0.08] border border-black/[0.03] dark:border-white/[0.05]">
+          {FILTERS.map((filter) => {
+            const isActive = activeFilter === filter;
+            return (
+              <button
+                key={filter}
+                onClick={() => setActiveFilter(filter)}
+                className={`relative px-2 sm:px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-medium text-center truncate transition-colors cursor-pointer ${
+                  isActive
+                    ? 'text-[#1D1D1F] dark:text-[#F5F5F7]'
+                    : 'text-[#6E6E73] dark:text-[#98989D] hover:text-[#1D1D1F] dark:hover:text-[#F5F5F7]'
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="event-filter-pill"
+                    transition={{ type: 'spring', stiffness: 350, damping: 30 }}
+                    className="absolute inset-0 rounded-full bg-white dark:bg-[#2C2C2E] shadow-[0_1px_4px_rgba(0,0,0,0.08)]"
+                  />
+                )}
+                <span className="relative z-10">{filter}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 

@@ -125,18 +125,18 @@ export default function Profile() {
   const hasNameChanged = nameInput.trim() && nameInput.trim() !== user?.name;
 
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="max-w-2xl space-y-4 sm:space-y-6">
       <div>
-        <h1 className="text-[28px] lg:text-[32px] font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+        <h1 className="text-[26px] sm:text-[28px] lg:text-[32px] font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
           Profile
         </h1>
-        <p className="text-[14px] text-[#86868B] dark:text-[#98989D] mt-0.5">
+        <p className="text-[13.5px] sm:text-[14px] text-[#86868B] dark:text-[#98989D] mt-0.5">
           Manage your account, security, and appearance.
         </p>
       </div>
 
       {/* Account Header */}
-      <div className="rounded-3xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] p-6 shadow-[0_2px_12px_rgba(0,0,0,0.04)] flex items-center gap-4">
+      <div className="rounded-3xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] p-4 sm:p-6 shadow-[0_2px_12px_rgba(0,0,0,0.04)] flex items-center gap-3.5 sm:gap-4">
         <div className="w-14 h-14 rounded-full bg-gradient-to-b from-[#E8E8ED] to-[#D2D2D7] dark:from-[#3A3A3C] dark:to-[#2C2C2E] flex items-center justify-center border border-black/[0.05] dark:border-white/[0.08] shrink-0">
           <span className="text-[17px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
             {initials}
@@ -153,7 +153,7 @@ export default function Profile() {
       </div>
 
       {/* Edit Username & Locked Email */}
-      <div className="rounded-3xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] p-6 shadow-[0_2px_12px_rgba(0,0,0,0.04)] space-y-5">
+      <div className="rounded-3xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] p-4 sm:p-6 shadow-[0_2px_12px_rgba(0,0,0,0.04)] space-y-4 sm:space-y-5">
         <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[#86868B] dark:text-[#98989D]">
           Account Information
         </h3>
@@ -166,7 +166,7 @@ export default function Profile() {
             <User className="w-3.5 h-3.5" />
             Username
           </label>
-          <div className="flex flex-col sm:flex-row gap-2.5">
+          <div className="flex items-center gap-2">
             <input
               id="profile-username"
               type="text"
@@ -174,17 +174,17 @@ export default function Profile() {
               value={nameInput}
               onChange={(e) => setNameInput(e.target.value)}
               placeholder="Your display name"
-              className="flex-1 min-h-[44px] px-3.5 py-2.5 text-[14px] rounded-xl bg-black/[0.04] dark:bg-white/[0.06] text-[#1D1D1F] dark:text-[#F5F5F7] placeholder:text-[#86868B] border border-transparent focus:border-[#0071E3] dark:focus:border-[#0A84FF] focus:bg-white dark:focus:bg-[#2C2C2E] focus:outline-none focus:ring-4 focus:ring-[#0071E3]/15 dark:focus:ring-[#0A84FF]/20 transition-all"
+              className="flex-1 min-w-0 min-h-[42px] px-3.5 py-2 text-[14px] rounded-xl bg-black/[0.04] dark:bg-white/[0.06] text-[#1D1D1F] dark:text-[#F5F5F7] placeholder:text-[#86868B] border border-transparent focus:border-[#0071E3] dark:focus:border-[#0A84FF] focus:bg-white dark:focus:bg-[#2C2C2E] focus:outline-none focus:ring-4 focus:ring-[#0071E3]/15 dark:focus:ring-[#0A84FF]/20 transition-all"
             />
             <button
               type="submit"
               disabled={!hasNameChanged || savingName}
-              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 rounded-full bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E90FF] text-white text-[13.5px] font-medium shadow-[0_2px_8px_rgba(0,113,227,0.25)] disabled:opacity-40 disabled:shadow-none transition-all active:scale-[0.98] cursor-pointer shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-4 rounded-full bg-[#0071E3] hover:bg-[#0077ED] dark:bg-[#0A84FF] dark:hover:bg-[#1E90FF] text-white text-[13px] font-medium shadow-[0_2px_8px_rgba(0,113,227,0.25)] disabled:opacity-40 disabled:shadow-none transition-all active:scale-[0.98] cursor-pointer shrink-0"
             >
               {savingName ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
               ) : (
-                <Check className="w-4 h-4" />
+                <Check className="w-3.5 h-3.5" />
               )}
               Save
             </button>
@@ -218,7 +218,7 @@ export default function Profile() {
       </div>
 
       {/* Change Password */}
-      <div className="rounded-3xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] p-6 shadow-[0_2px_12px_rgba(0,0,0,0.04)] space-y-4">
+      <div className="rounded-3xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] p-4 sm:p-6 shadow-[0_2px_12px_rgba(0,0,0,0.04)] space-y-4">
         <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[#86868B] dark:text-[#98989D]">
           Change Password
         </h3>
@@ -272,7 +272,7 @@ export default function Profile() {
       </div>
 
       {/* Appearance */}
-      <div className="rounded-3xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] p-6 shadow-[0_2px_12px_rgba(0,0,0,0.04)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="rounded-3xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] p-4 sm:p-6 shadow-[0_2px_12px_rgba(0,0,0,0.04)] flex items-center justify-between gap-3">
         <div>
           <p className="text-[15px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
             Appearance
@@ -300,7 +300,7 @@ export default function Profile() {
       </div>
 
       {/* Session */}
-      <div className="rounded-3xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] p-6 shadow-[0_2px_12px_rgba(0,0,0,0.04)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="rounded-3xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] p-4 sm:p-6 shadow-[0_2px_12px_rgba(0,0,0,0.04)] flex items-center justify-between gap-3">
         <div>
           <p className="text-[15px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
             Session

@@ -148,13 +148,13 @@ export default function Dashboard() {
         variants={staggerContainer}
         initial="hidden"
         animate="visible"
-        className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 lg:gap-5"
+        className="w-full grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 lg:gap-5"
       >
         {statsLoading ? (
           Array.from({ length: 4 }).map((_, i) => (
             <div
               key={i}
-              className="h-[106px] rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] animate-pulse"
+              className="h-[88px] sm:h-[106px] rounded-2xl border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#1C1C1E] animate-pulse"
             />
           ))
         ) : (
