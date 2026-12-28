@@ -4,12 +4,10 @@ import { motion } from 'framer-motion';
 import { GoogleLogin } from '@react-oauth/google';
 import { User, Mail, Lock, Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
 
 export default function Register() {
   const { register, loginWithGoogle } = useAuth();
-  const { isDark } = useTheme();
   const toast = useToast();
   const navigate = useNavigate();
 
@@ -175,14 +173,15 @@ export default function Register() {
                 <span className="h-px flex-1 bg-black/[0.08] dark:bg-white/[0.1]" />
               </div>
 
-              <div className="flex justify-center">
+              <div className="flex justify-center" style={{ colorScheme: 'light' }}>
                 <GoogleLogin
                   onSuccess={handleGoogleSuccess}
                   onError={() => setError('Google sign-in failed. Please try again.')}
                   text="continue_with"
                   shape="pill"
-                  theme={isDark ? 'filled_black' : 'outline'}
+                  theme="filled_black"
                   size="large"
+                  width="340"
                 />
               </div>
             </>
