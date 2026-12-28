@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X, CalendarDays, MapPin, Clock, Edit2, Trash2, CheckCircle2, Lock } from 'lucide-react';
+import { X, CalendarDays, MapPin, Clock, Edit2, Trash2, CheckCircle2, Lock, Bell } from 'lucide-react';
 import { useEvents } from '../../context/EventContext';
 import { useToast } from '../../context/ToastContext';
 import TimePicker12Hour, {
@@ -43,6 +43,8 @@ export default function EventDetailsModal({ event, isOpen, onClose }) {
         priority: event.priority || 'MEDIUM',
         status: event.status || 'UPCOMING',
         isPrivate: Boolean(event.isPrivate),
+        reminderMinutesBefore:
+          event.reminderMinutesBefore != null ? String(event.reminderMinutesBefore) : '',
       });
       setIsEditing(false);
     }
@@ -63,6 +65,7 @@ export default function EventDetailsModal({ event, isOpen, onClose }) {
     priority: event.priority,
     status: event.status,
     isPrivate: Boolean(event.isPrivate),
+    reminderMinutesBefore: event.reminderMinutesBefore ?? null,
     ...overrides,
   });
 
@@ -90,6 +93,8 @@ export default function EventDetailsModal({ event, isOpen, onClose }) {
         priority: formData.priority,
         status: formData.status,
         isPrivate: Boolean(formData.isPrivate),
+        reminderMinutesBefore:
+          formData.reminderMinutesBefore === '' ? null : Number(formData.reminderMinutesBefore),
       });
       setIsEditing(false);
     } catch (err) {
@@ -319,6 +324,23 @@ export default function EventDetailsModal({ event, isOpen, onClose }) {
                     </div>
                   </div>
 
+                  <div>
+                    <label className="block text-[12px] font-medium text-[#6E6E73] dark:text-[#98989D] mb-1.5">
+                      Remind me
+                    </label>
+                    <select
+                      name="reminderMinutesBefore"
+                      value={formData.reminderMinutesBefore}
+                      onChange={handleChange}
+                      className={inputClass}
+                    >
+                      <option value="" className="dark:bg-[#1C1C1E]">No reminder</option>
+                      <option value="15" className="dark:bg-[#1C1C1E]">15 minutes before</option>
+                      <option value="60" className="dark:bg-[#1C1C1E]">1 hour before</option>
+                      <option value="1440" className="dark:bg-[#1C1C1E]">1 day before</option>
+                    </select>
+                  </div>
+
                   <PrivateEventToggle
                     checked={Boolean(formData.isPrivate)}
                     onChange={(isPrivate) => setFormData((prev) => ({ ...prev, isPrivate }))}
@@ -384,6 +406,21 @@ export default function EventDetailsModal({ event, isOpen, onClose }) {
                         {formatTime(event.startDateTime)} — {formatTime(event.endDateTime)}
                       </span>
                     </div>
+                    {event.reminderMinutesBefore != null && (
+                      <div className="flex items-center gap-3 text-[#1D1D1F] dark:text-[#F5F5F7]">
+                        <Bell className="w-4 h-4 text-[#0071E3] dark:text-[#0A84FF] shrink-0" />
+                        <span>
+                          Reminder:{' '}
+                          {event.reminderMinutesBefore === 15
+                            ? '15 minutes before'
+                            : event.reminderMinutesBefore === 60
+                              ? '1 hour before'
+                              : event.reminderMinutesBefore === 1440
+                                ? '1 day before'
+                                : `${event.reminderMinutesBefore} minutes before`}
+                        </span>
+                      </div>
+                    )}
                     {event.location && (
                       <div className="flex items-center gap-3 text-[#1D1D1F] dark:text-[#F5F5F7]">
                         <MapPin className="w-4 h-4 text-[#0071E3] dark:text-[#0A84FF] shrink-0" />

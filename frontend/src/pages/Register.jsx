@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { GoogleLogin } from '@react-oauth/google';
 import { User, Mail, Lock, Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
 
 export default function Register() {
-  const { register } = useAuth();
+  const { register, loginWithGoogle } = useAuth();
+  const { isDark } = useTheme();
   const toast = useToast();
   const navigate = useNavigate();
 
@@ -29,6 +32,24 @@ export default function Register() {
     try {
       await register({ name: name.trim(), email: email.trim(), password });
       toast.success('Account created');
+      navigate('/dashboard', { replace: true });
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleGoogleSuccess = async (credentialResponse) => {
+    setError('');
+    if (!credentialResponse?.credential) {
+      setError('Google sign-in did not return a credential token.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await loginWithGoogle(credentialResponse.credential);
+      toast.success('Signed in with Google');
       navigate('/dashboard', { replace: true });
     } catch (err) {
       setError(err.message);
@@ -143,6 +164,29 @@ export default function Register() {
               {submitting ? 'Creating account...' : 'Create Account'}
             </button>
           </form>
+
+          {import.meta.env.VITE_GOOGLE_CLIENT_ID && (
+            <>
+              <div className="flex items-center gap-3 my-5">
+                <span className="h-px flex-1 bg-black/[0.08] dark:bg-white/[0.1]" />
+                <span className="text-[11.5px] font-medium uppercase tracking-wider text-[#86868B] dark:text-[#98989D]">
+                  or
+                </span>
+                <span className="h-px flex-1 bg-black/[0.08] dark:bg-white/[0.1]" />
+              </div>
+
+              <div className="flex justify-center">
+                <GoogleLogin
+                  onSuccess={handleGoogleSuccess}
+                  onError={() => setError('Google sign-in failed. Please try again.')}
+                  text="continue_with"
+                  shape="pill"
+                  theme={isDark ? 'filled_black' : 'outline'}
+                  size="large"
+                />
+              </div>
+            </>
+          )}
         </div>
 
         <p className="text-center text-[13px] text-[#86868B] dark:text-[#98989D] mt-5">

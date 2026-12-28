@@ -13,12 +13,13 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
  * Service class for event operations.
  * Handles CRUD operations strictly scoped to the authenticated user,
- * with AES-256-GCM encryption at rest for private events.
+ * with AES-256-GCM encryption at rest for private events and reminder tracking.
  */
 @Service
 public class EventService {
@@ -52,6 +53,7 @@ public class EventService {
 
         Event event = new Event();
         applyRequestFields(event, request);
+        event.setReminderSent(false);
         event.setUser(user);
 
         Event savedEvent = eventRepository.save(event);
@@ -62,7 +64,15 @@ public class EventService {
         User user = getUser(email);
         Event event = getOwnedEvent(id, user);
 
+        boolean scheduleChanged = !Objects.equals(event.getStartDateTime(), request.getStartDateTime());
+        boolean reminderChanged = !Objects.equals(event.getReminderMinutesBefore(), request.getReminderMinutesBefore());
+
         applyRequestFields(event, request);
+
+        // Reset reminderSent if the user rescheduled the event or changed the reminder setting
+        if (scheduleChanged || reminderChanged) {
+            event.setReminderSent(false);
+        }
 
         Event updatedEvent = eventRepository.save(event);
         return mapToResponse(updatedEvent);
@@ -105,6 +115,10 @@ public class EventService {
         event.setCategory(request.getCategory());
         event.setPriority(request.getPriority());
         event.setStatus(request.getStatus());
+        event.setReminderMinutesBefore(request.getReminderMinutesBefore());
+        if (event.getReminderSent() == null) {
+            event.setReminderSent(false);
+        }
     }
 
     private EventResponse mapToResponse(Event event) {
@@ -123,6 +137,8 @@ public class EventService {
                 event.getPriority(),
                 event.getStatus(),
                 event.isPrivate(),
+                event.getReminderMinutesBefore(),
+                Boolean.TRUE.equals(event.getReminderSent()),
                 event.getCreatedAt()
         );
     }

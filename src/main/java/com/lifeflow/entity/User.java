@@ -1,5 +1,6 @@
 package com.lifeflow.entity;
 
+import com.lifeflow.enums.AuthProvider;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -9,7 +10,7 @@ import java.util.List;
 
 /**
  * User entity - represents a registered user in the system.
- * Each user can have multiple events and milestones.
+ * Supports LOCAL (email/password) and GOOGLE (OAuth2) authentication providers.
  */
 @Entity
 @Table(name = "users")
@@ -28,23 +29,28 @@ public class User {
     @Column(nullable = false, unique = true)
     private String email;
 
-    @Column(nullable = false)
+    // Nullable for Google OAuth users; BCrypt-hashed for LOCAL users
+    @Column(nullable = true)
     private String password;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "auth_provider", nullable = false, columnDefinition = "VARCHAR(20) DEFAULT 'LOCAL'")
+    private AuthProvider authProvider = AuthProvider.LOCAL;
 
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
-    // One user can have many events
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Event> events;
 
-    // One user can have many milestones
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Milestone> milestones;
 
-    // Automatically set the creation timestamp before persisting
     @PrePersist
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
+        if (this.authProvider == null) {
+            this.authProvider = AuthProvider.LOCAL;
+        }
     }
 }

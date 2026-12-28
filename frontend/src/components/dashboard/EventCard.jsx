@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { MapPin, Clock, Lock, Eye, EyeOff } from 'lucide-react';
+import { MapPin, Clock, Lock, Eye, EyeOff, Bell } from 'lucide-react';
 import {
   formatDate,
   formatEnumLabel,
@@ -27,6 +27,14 @@ export default function EventCard({ event, onClick }) {
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-black/[0.06] text-[#1D1D1F] dark:bg-white/[0.1] dark:text-[#F5F5F7]">
               <Lock className="w-2.5 h-2.5" />
               Private
+            </span>
+          )}
+          {event.reminderMinutesBefore != null && (
+            <span
+              title="Email reminder enabled"
+              className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#0071E3]/10 text-[#0071E3] dark:bg-[#0A84FF]/15 dark:text-[#409CFF]"
+            >
+              <Bell className="w-3 h-3" />
             </span>
           )}
         </div>

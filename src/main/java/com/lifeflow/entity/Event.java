@@ -53,6 +53,12 @@ public class Event {
     @Column(name = "is_private", nullable = false, columnDefinition = "BOOLEAN DEFAULT FALSE")
     private boolean isPrivate = false;
 
+    @Column(name = "reminder_minutes_before", nullable = true)
+    private Integer reminderMinutesBefore;
+
+    @Column(name = "reminder_sent", nullable = false, columnDefinition = "BOOLEAN DEFAULT FALSE")
+    private Boolean reminderSent = false;
+
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 

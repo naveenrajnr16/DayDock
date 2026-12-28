@@ -93,6 +93,11 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(data),
     }),
+  googleLogin: (credential) =>
+    request('/api/auth/google', {
+      method: 'POST',
+      body: JSON.stringify({ credential }),
+    }),
 
   // User Profile & Password
   updateProfile: (data) =>

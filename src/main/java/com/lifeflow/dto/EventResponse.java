@@ -49,6 +49,12 @@ public class EventResponse {
     @JsonProperty("isPrivate")
     private boolean isPrivate;
 
+    // Reminder lead time in minutes (null if disabled)
+    private Integer reminderMinutesBefore;
+
+    // Whether the reminder email has already been dispatched
+    private Boolean reminderSent;
+
     // Timestamp when the event was created
     private LocalDateTime createdAt;
 }

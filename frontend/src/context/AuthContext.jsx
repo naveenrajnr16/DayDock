@@ -45,6 +45,14 @@ export function AuthProvider({ children }) {
     [persistAuth],
   );
 
+  const loginWithGoogle = useCallback(
+    async (credential) => {
+      const data = await api.googleLogin(credential);
+      return persistAuth(data);
+    },
+    [persistAuth],
+  );
+
   const updateUser = useCallback((partial) => {
     setUser((prev) => {
       const next = { ...prev, ...partial };
@@ -68,6 +76,7 @@ export function AuthProvider({ children }) {
         isAuthenticated: Boolean(token),
         login,
         register,
+        loginWithGoogle,
         updateUser,
         logout,
       }}

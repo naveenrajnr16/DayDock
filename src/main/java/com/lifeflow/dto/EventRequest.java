@@ -49,4 +49,7 @@ public class EventRequest {
     // Optional private flag - when true, sensitive fields are AES-256-GCM encrypted at rest
     @JsonProperty("isPrivate")
     private boolean isPrivate = false;
+
+    // Optional email reminder lead time in minutes (null = no reminder, 15, 60, 1440)
+    private Integer reminderMinutesBefore;
 }

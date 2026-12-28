@@ -35,6 +35,7 @@ function getInitialState() {
     priority: 'MEDIUM',
     status: 'UPCOMING',
     isPrivate: false,
+    reminderMinutesBefore: '',
   };
 }
 
@@ -73,6 +74,8 @@ export default function AddEventModal({ isOpen, onClose }) {
         priority: formData.priority,
         status: formData.status,
         isPrivate: Boolean(formData.isPrivate),
+        reminderMinutesBefore:
+          formData.reminderMinutesBefore === '' ? null : Number(formData.reminderMinutesBefore),
       });
       setFormData(getInitialState());
       onClose();
@@ -271,6 +274,23 @@ export default function AddEventModal({ isOpen, onClose }) {
                     ))}
                   </select>
                 </div>
+              </div>
+
+              <div>
+                <label className="block text-[12px] font-medium text-[#6E6E73] dark:text-[#98989D] mb-1.5">
+                  Remind me
+                </label>
+                <select
+                  name="reminderMinutesBefore"
+                  value={formData.reminderMinutesBefore}
+                  onChange={handleChange}
+                  className={inputClass}
+                >
+                  <option value="" className="dark:bg-[#1C1C1E]">No reminder</option>
+                  <option value="15" className="dark:bg-[#1C1C1E]">15 minutes before</option>
+                  <option value="60" className="dark:bg-[#1C1C1E]">1 hour before</option>
+                  <option value="1440" className="dark:bg-[#1C1C1E]">1 day before</option>
+                </select>
               </div>
 
               <PrivateEventToggle
