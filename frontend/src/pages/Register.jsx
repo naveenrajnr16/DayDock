@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { GoogleLogin } from '@react-oauth/google';
@@ -16,6 +16,25 @@ export default function Register() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const googleContainerRef = useRef(null);
+  const [btnWidth, setBtnWidth] = useState(280);
+
+  useEffect(() => {
+    const el = googleContainerRef.current;
+    if (!el) return;
+
+    const updateWidth = () => {
+      const measured = el.offsetWidth;
+      if (measured > 0) {
+        setBtnWidth(Math.min(400, Math.max(200, measured)));
+      }
+    };
+
+    updateWidth();
+    const observer = new ResizeObserver(updateWidth);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -173,16 +192,22 @@ export default function Register() {
                 <span className="h-px flex-1 bg-black/[0.08] dark:bg-white/[0.1]" />
               </div>
 
-              <div className="flex justify-center" style={{ colorScheme: 'light' }}>
-                <GoogleLogin
-                  onSuccess={handleGoogleSuccess}
-                  onError={() => setError('Google sign-in failed. Please try again.')}
-                  text="continue_with"
-                  shape="pill"
-                  theme="filled_black"
-                  size="large"
-                  width="340"
-                />
+              <div
+                ref={googleContainerRef}
+                className="w-full flex justify-center overflow-hidden"
+                style={{ colorScheme: 'light' }}
+              >
+                {btnWidth > 0 && (
+                  <GoogleLogin
+                    onSuccess={handleGoogleSuccess}
+                    onError={() => setError('Google sign-in failed. Please try again.')}
+                    text="continue_with"
+                    shape="pill"
+                    theme="filled_black"
+                    size="large"
+                    width={btnWidth}
+                  />
+                )}
               </div>
             </>
           )}
